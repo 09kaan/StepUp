@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../shared/widgets/error_message.dart';
+
 import '../../models/challenge.dart';
 import '../../models/challenge_template.dart';
 import 'challenge_controller.dart';
@@ -167,7 +169,7 @@ class _EditChallengesScreenState
       ),
       body: asyncTemplates.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Hata: $e')),
+        error: (e, _) => ErrorMessage('Görev listesi yüklenemedi. Geri dönüp yeniden dene.', error: e),
         data: (list) {
           if (list.isEmpty) {
             return const Center(

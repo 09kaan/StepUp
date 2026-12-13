@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:intl/intl.dart';
+
+import '../../shared/widgets/error_message.dart';
 
 import '../../main.dart';
 import '../../services/notification_service.dart';
@@ -32,6 +33,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
     WidgetsBinding.instance.addObserver(this);
     // Ekran açıkken her 20 sn'de bir sağlık verisini tazele (canlı dolum).
     _timer = Timer.periodic(const Duration(seconds: 20), (_) => _refresh());
+    unawaited(_askNotificationPermissionAfterHealth());
+  }
+
+  Future<void> _askNotificationPermissionAfterHealth() async {
+    try {
+      await ref.read(todayActivityProvider.future);
+    } catch (_) {
+      // Sağlık verisi gelmese de hatırlatma izni sorulabilir.
+    }
+    if (!mounted) return;
+    await NotificationService.instance.requestPermissions();
+    if (!mounted) return;
+    final isar = ref.read(isarProvider);
+    await NotificationService.instance.syncReminderWithTodayActivity(isar);
   }
 
   @override
@@ -79,9 +94,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen>
             physics: const AlwaysScrollableScrollPhysics(),
             children: [
               const SizedBox(height: 160),
-              Center(
-                child: Text('Sağlık verisi alınamadı.\n$e',
-                    textAlign: TextAlign.center),
+              ErrorMessage(
+                'Adım verine ulaşılamadı. iPhone Ayarlar > Sağlık > Veri Erişimi '
+                'bölümünden Yürüyelim\'e izin verip aşağı çekerek yenile.',
+                error: e,
               ),
             ],
           ),

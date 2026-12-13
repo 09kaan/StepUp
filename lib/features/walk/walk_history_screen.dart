@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../shared/widgets/error_message.dart';
 import 'package:intl/intl.dart';
 
 import '../../main.dart'; // isarProvider
@@ -25,7 +27,7 @@ class WalkHistoryScreen extends ConsumerWidget {
       ),
       body: asyncList.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Hata: $e')),
+        error: (e, _) => ErrorMessage('Yürüyüş geçmişi yüklenemedi. Uygulamayı kapatıp yeniden aç.', error: e),
         data: (list) {
           if (list.isEmpty) {
             return Center(

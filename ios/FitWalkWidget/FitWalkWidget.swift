@@ -63,7 +63,7 @@ struct FitWalkWidget: Widget {
                 FitWalkWidgetEntryView(entry: entry).padding()
             }
         }
-        .configurationDisplayName("FitWalk")
+        .configurationDisplayName("Yürüyelim")
         .description("Bugünkü adımların ve hedefin.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }

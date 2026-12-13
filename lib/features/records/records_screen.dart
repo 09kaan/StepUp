@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../shared/widgets/error_message.dart';
+
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../theme/app_theme.dart';
@@ -45,8 +47,7 @@ class RecordsScreen extends ConsumerWidget {
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => ListView(
             children: [
-              Padding(
-                  padding: const EdgeInsets.all(24), child: Text('Hata: $e')),
+              ErrorMessage('Rekorlar yüklenemedi. Aşağı çekerek yeniden dene.', error: e),
             ],
           ),
           data: (r) {

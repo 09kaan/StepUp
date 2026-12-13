@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../shared/widgets/error_message.dart';
+
 import '../../services/stats_repository.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/section_header.dart';
@@ -58,7 +60,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               loading: () => const Padding(
                   padding: EdgeInsets.all(40),
                   child: Center(child: CircularProgressIndicator())),
-              error: (e, _) => Text('Hata: $e'),
+              error: (e, _) => ErrorMessage('İstatistikler yüklenemedi. Aşağı çekerek yeniden dene.', error: e, centered: false),
               data: (s) => Column(
                 children: [
                   _SummaryGrid(summary: s),

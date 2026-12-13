@@ -169,9 +169,13 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
     try {
       await GpxExportService.exportAndShare(_session);
     } catch (e) {
+      debugPrint('GPX dışa aktarılamadı: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('GPX dışa aktarma hatası: $e')),
+          const SnackBar(
+            content: Text('Rota dosyası paylaşılamadı. Biraz sonra yeniden dene.'),
+            duration: Duration(seconds: 10),
+          ),
         );
       }
     } finally {

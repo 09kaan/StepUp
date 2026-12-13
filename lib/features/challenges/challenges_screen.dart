@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../shared/widgets/error_message.dart';
+
 import '../../models/challenge.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/section_header.dart';
@@ -50,7 +52,7 @@ class ChallengesScreen extends ConsumerWidget {
       ),
       body: asyncList.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Hata: $e')),
+        error: (e, _) => ErrorMessage('Görevler yüklenemedi. Uygulamayı kapatıp yeniden aç.', error: e),
         data: (list) {
           final done = list.where((c) => c.isCompleted).length;
 

@@ -35,15 +35,15 @@ Future<void> main() async {
   );
 
   await NotificationService.instance.init();
-  await NotificationService.instance.requestPermissions();
-  await NotificationService.instance.syncReminderWithTodayActivity(isar, hour: 19, minute: 0);
+  // Bildirim izni ilk açılışta değil, Bugün ekranı Sağlık iznini aldıktan sonra istenir.
+  await NotificationService.instance.syncReminderWithTodayActivity(isar);
 
   await HomeWidgetService.init();
 
   runApp(
     ProviderScope(
       overrides: [isarProvider.overrideWithValue(isar)],
-      child: const FitWalkApp(),
+      child: const WalkApp(),
     ),
   );
 }

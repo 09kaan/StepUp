@@ -6,13 +6,13 @@ import 'features/walk/walk_history_screen.dart';
 import 'features/walk/walk_tracking_screen.dart';
 import 'theme/app_theme.dart';
 
-class FitWalkApp extends StatelessWidget {
-  const FitWalkApp({super.key});
+class WalkApp extends StatelessWidget {
+  const WalkApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'FitWalk',
+      title: 'Yürüyelim',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: const RootScreen(),

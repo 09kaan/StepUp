@@ -59,8 +59,8 @@ class LocationTrackingService {
         ),
         foregroundNotificationConfig: ForegroundNotificationConfig(
           notificationTitle: isAutoPaused
-              ? 'FitWalk yürüyüşü duraklatıldı'
-              : 'FitWalk yürüyüşü kaydediyor',
+              ? 'Yürüyüş duraklatıldı'
+              : 'Yürüyüş kaydediliyor',
           notificationText: isAutoPaused
               ? 'Hareket ettiğinde takip devam edecek'
               : 'Rota takibi aktif',

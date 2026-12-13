@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../shared/widgets/error_message.dart';
+
 import '../../services/badge_service.dart';
 import '../../services/notification_service.dart';
 import '../../shared/widgets/app_card.dart';
@@ -52,7 +54,7 @@ class ProfileScreen extends ConsumerWidget {
               loading: () => const Padding(
                   padding: EdgeInsets.all(24),
                   child: Center(child: CircularProgressIndicator())),
-              error: (e, _) => Text('İstatistik hatası: $e'),
+              error: (e, _) => ErrorMessage('İstatistikler yüklenemedi. Aşağı çekerek yeniden dene.', error: e, centered: false),
               data: (s) {
                 final streak = streakAsync.asData?.value;
                 final items = [
@@ -87,7 +89,7 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             badgesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Text('Rozet hatası: $e'),
+              error: (e, _) => ErrorMessage('Rozetler yüklenemedi. Aşağı çekerek yeniden dene.', error: e, centered: false),
               data: (badges) => GridView.count(
                 crossAxisCount: 4,
                 shrinkWrap: true,
