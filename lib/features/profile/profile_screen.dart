@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../shared/widgets/error_message.dart';
 
 import '../../services/badge_service.dart';
-import '../../services/notification_service.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../theme/app_theme.dart';
@@ -105,13 +104,7 @@ class ProfileScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.notifications_active),
               title: const Text('Günlük hatırlatma (19:00)'),
-              subtitle: const Text('Yürüyüş yapılmadıysa akşam 19:00\'da hatırlat'),
-              trailing: TextButton(
-                onPressed: () async {
-                  await NotificationService.instance.showTestNow();
-                },
-                child: const Text('Test et'),
-              ),
+              subtitle: const Text('O gün yürümediysen akşam 19:00\'da hatırlatır'),
             ),
           ],
         ),
