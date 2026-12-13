@@ -19,6 +19,9 @@ class NotificationService {
   static const int firstReminderId = 1001;
   static const int reminderDays = 14;
 
+  /// Ekran görüntüsü testinde izin penceresi çıkmasın diye kapatılır.
+  static bool disabled = false;
+
   static const String reminderTitle = 'Bugünkü adım hedefin seni bekliyor 👟';
   static const String reminderBody =
       'Serini korumak için akşam kısa bir yürüyüşe ne dersin?';
@@ -40,6 +43,7 @@ class NotificationService {
   /// iOS/Android 13+ bildirim izni ister. İzin zaten verildiyse ya da
   /// reddedildiyse sistem soruyu tekrar göstermez.
   Future<bool> requestPermissions() async {
+    if (disabled) return false;
     final ios = _plugin.resolvePlatformSpecificImplementation<
         IOSFlutterLocalNotificationsPlugin>();
     final iosGranted = await ios?.requestPermissions(
@@ -75,6 +79,7 @@ class NotificationService {
     int hour = 19,
     int minute = 0,
   }) async {
+    if (disabled) return;
     try {
       final now = DateTime.now();
       final startOfToday = DateTime(now.year, now.month, now.day);

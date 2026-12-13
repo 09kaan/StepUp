@@ -61,3 +61,36 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
+  ios-screenshots:
+    name: Yürüyelim ekran görüntüleri (simülatör)
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: SwiftPM kapat (CocoaPods kullan)
+        script: flutter config --no-enable-swift-package-manager
+      - name: Flutter pub get
+        script: flutter pub get
+      - name: Isar kod uretimi (build_runner)
+        script: dart run build_runner build --delete-conflicting-outputs
+      - name: Simulatoru hazirla
+        script: |
+          xcrun simctl list devices available | grep -E "iPhone .*Pro Max"
+          UDID=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max \(" | tail -1 | grep -oE "[0-9A-F]{8}-[0-9A-F-]{27}")
+          echo "Simulator: $UDID"
+          echo "SIM_UDID=$UDID" >> $CM_ENV
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          xcrun simctl location "$UDID" set 41.0768,29.0437
+          for s in location-always motion; do xcrun simctl privacy "$UDID" grant $s com.kaan.fitwalk || true; done
+      - name: Ekran goruntuleri
+        script: |
+          flutter drive --driver=test_driver/integration_test.dart --target=integration_test/screenshots_test.dart -d "$SIM_UDID"
+          ls -la screenshots
+          sips -g pixelWidth -g pixelHeight screenshots/*.png
+    artifacts:
+      - screenshots/*.png

@@ -53,6 +53,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_driver:
+    sdk: flutter
   isar_generator: ^3.1.0+1
   build_runner: ^2.4.11
 
