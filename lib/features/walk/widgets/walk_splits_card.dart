@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../models/walk_session.dart';
 import '../../../theme/app_theme.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/format.dart';
 
 class WalkSplitItem {
   final int index;
@@ -256,7 +257,7 @@ class WalkSplitsCard extends StatelessWidget {
                     width: 44,
                     child: Text(
                       split.distanceKm < 0.95
-                          ? '${split.distanceKm.toStringAsFixed(2)}k'
+                          ? '${formatDecimal(split.distanceKm, 2)}k'
                           : '${split.index}',
                       style: TextStyle(
                         fontSize: 14,

@@ -59,7 +59,7 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
 
     final gradeText = state.isPaused || !state.hasRecentGrade
         ? '-'
-        : '%${formatDecimal(state.currentGradePercent, 1)}';
+        : formatPercent(formatDecimal(state.currentGradePercent, 1));
 
     final center = mapPoints.isNotEmpty
         ? mapPoints.last

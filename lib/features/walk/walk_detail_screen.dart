@@ -467,7 +467,7 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    '${t('Çıkış Eğimi')} %${formatDecimal(_session.avgGradePercent, 1)}'
+                    '${t('Çıkış Eğimi')} ${formatPercent(formatDecimal(_session.avgGradePercent, 1))}'
                     '${_session.maxAltitude > 0 ? '  ·  ${t('Maks. Rakım')} ${_session.maxAltitude.toStringAsFixed(0)} m' : ''}',
                     style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                   ),
@@ -539,8 +539,8 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
         children: [
           _LegendDot(color: Color(0xFF3B82F6), label: t('İniş')),
           _LegendDot(color: const Color(0xFF10B981), label: t('%0-3 Düz')),
-          _LegendDot(color: Color(0xFFF59E0B), label: '%3-6'),
-          _LegendDot(color: Color(0xFFF97316), label: '%6-10'),
+          _LegendDot(color: Color(0xFFF59E0B), label: formatPercent('3-6')),
+          _LegendDot(color: Color(0xFFF97316), label: formatPercent('6-10')),
           _LegendDot(color: const Color(0xFFEF4444), label: t('%10+ Dik')),
         ],
       ),

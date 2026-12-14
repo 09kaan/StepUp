@@ -344,7 +344,7 @@ class _GoalRing extends StatelessWidget {
                         style: TextStyle(
                             fontSize: 16, color: AppColors.textMuted)),
                     const SizedBox(height: 6),
-                    Text('%${(fraction * 100).round()}',
+                    Text(formatPercent((fraction * 100).round()),
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,

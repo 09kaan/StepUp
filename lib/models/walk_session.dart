@@ -1,6 +1,7 @@
 import 'package:isar/isar.dart';
 
 import '../l10n/l10n.dart';
+import '../shared/format.dart';
 
 part 'walk_session.g.dart';
 
@@ -82,7 +83,7 @@ class WalkSession {
   @ignore
   String get averageSpeedFormatted {
     if (averageSpeedKmh <= 0) return '-';
-    return t('{v} km/sa', {'v': averageSpeedKmh.toStringAsFixed(1)});
+    return t('{v} km/sa', {'v': formatDecimal(averageSpeedKmh, 1)});
   }
 
   @ignore

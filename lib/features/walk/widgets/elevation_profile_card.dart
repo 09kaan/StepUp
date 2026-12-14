@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import '../../../models/walk_session.dart';
 import '../../../theme/app_theme.dart';
 import '../../../l10n/l10n.dart';
+import '../../../shared/format.dart';
 
 class ElevationProfileCard extends StatelessWidget {
   final WalkSession session;
@@ -139,7 +140,7 @@ class ElevationProfileCard extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '${dists.last.toStringAsFixed(2)} km',
+                '${formatDecimal(dists.last, 2)} km',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -194,7 +195,7 @@ class ElevationProfileCard extends StatelessWidget {
               ),
               _MiniStat(
                 label: t('Maks Eğim'),
-                value: '%${maxGrade.clamp(0, 35).toStringAsFixed(0)}',
+                value: formatPercent(maxGrade.clamp(0, 35).toStringAsFixed(0)),
                 icon: Icons.trending_up,
                 color: Colors.orange.shade700,
               ),
@@ -322,7 +323,7 @@ class _ElevationChartPainter extends CustomPainter {
 
     final tpEnd = TextPainter(
       text: TextSpan(
-          text: '${maxDist.toStringAsFixed(1)} km', style: textStyle),
+          text: '${formatDecimal(maxDist, 1)} km', style: textStyle),
       textDirection: TextDirection.ltr,
     )..layout();
     tpEnd.paint(

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:fitwalk/l10n/en.dart';
 import 'package:fitwalk/l10n/l10n.dart';
+import 'package:fitwalk/shared/format.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -65,5 +66,15 @@ void main() {
     expect(t('Sahil turu'), 'Sahil turu');
     L10n.english = false;
     expect(t('Hedef: {n} adım', {'n': '8.000'}), 'Hedef: 8.000 adım');
+  });
+
+  test('sayı ve yüzde dile göre biçimlenir', () {
+    L10n.english = false;
+    expect(formatPercent(78), '%78');
+    expect(formatDecimal(3.52, 2), '3,52');
+    L10n.english = true;
+    expect(formatPercent(78), '78%');
+    expect(formatDecimal(3.52, 2), '3.52');
+    L10n.english = false;
   });
 }

@@ -14,6 +14,7 @@ import '../../theme/app_theme.dart';
 import 'walk_detail_screen.dart';
 import 'walk_tracking_controller.dart';
 import '../../l10n/l10n.dart';
+import '../../shared/format.dart';
 
 class WalkHistoryScreen extends ConsumerWidget {
   const WalkHistoryScreen({super.key});
@@ -99,7 +100,7 @@ class _WalkHistoryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = session;
-    final km = (s.distanceMeters / 1000).toStringAsFixed(2);
+    final km = formatDecimal(s.distanceMeters / 1000, 2);
     final dur = _formatDuration(s.durationSeconds);
     final dateStr = DateFormat('d MMM y • HH:mm', L10n.dateLocale).format(s.startTime);
 

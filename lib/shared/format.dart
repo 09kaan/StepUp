@@ -20,6 +20,9 @@ String formatDecimal(num value, int digits) {
   return L10n.english ? s : s.replaceAll('.', ',');
 }
 
+/// Yüzde: Türkçede "%78", İngilizcede "78%". [value] biçimlenmiş sayıdır.
+String formatPercent(Object value) => L10n.english ? '$value%' : '%$value';
+
 String formatClock(int minuteOfDay) {
   final h = (minuteOfDay ~/ 60).toString().padLeft(2, '0');
   final m = (minuteOfDay % 60).toString().padLeft(2, '0');
