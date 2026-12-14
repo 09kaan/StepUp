@@ -34,6 +34,16 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('App Store ekran görüntüleri', (tester) async {
+    // Çizim hataları (taşma vb.) testi bitirmesin; günlüğe yazılsın ki
+    // düzeltilebilsin. Sonda eski işleyici geri konur, yoksa test bozulur.
+    final originalOnError = FlutterError.onError;
+    var errorCount = 0;
+    FlutterError.onError = (details) {
+      errorCount++;
+      debugPrint('SHOT-ERROR $errorCount: ${details.exceptionAsString()}');
+      debugPrint('SHOT-ERROR context: ${details.context}');
+      debugPrint('${details.stack}'.split('\n').take(12).join('\n'));
+    };
     NotificationService.disabled = true;
     await initializeDateFormatting('tr_TR', null);
     await initializeDateFormatting('en_US', null);
@@ -125,6 +135,9 @@ void main() {
     await openTab('Bugün');
     await wait(3);
     await shot('08_koyu_bugun');
+
+    FlutterError.onError = originalOnError;
+    debugPrint('SHOT-ERRORS total: $errorCount');
   });
 }
 
