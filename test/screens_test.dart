@@ -5,6 +5,7 @@ import 'package:fitwalk/models/app_settings.dart';
 import 'package:fitwalk/services/settings_repository.dart';
 import 'package:fitwalk/features/onboarding/onboarding_screen.dart';
 import 'package:fitwalk/features/settings/settings_screen.dart';
+import 'package:fitwalk/shared/widgets/app_card.dart';
 import 'package:fitwalk/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -156,6 +157,23 @@ void main() {
       expect(find.text('Settings'), findsOneWidget);
     });
   }
+
+  testWidgets('AppCard içindeki satırın dokunma dalgası görünür', (tester) async {
+    var tapped = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: AppCard(
+          onTap: () => tapped++,
+          child: ListTile(title: const Text('Ayarlar'), onTap: () => tapped++),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Ayarlar'));
+    await tester.pumpAndSettle();
+    // Renkli kutu ListTile'ın üstünde olsaydı Flutter burada uyarı fırlatırdı.
+    expect(tester.takeException(), isNull);
+    expect(tapped, 1);
+  });
 
   test('AppSetting yeni alanları boşken varsayılanlar kullanılır', () {
     final s = AppSetting();

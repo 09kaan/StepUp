@@ -15,22 +15,21 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = Container(
-      decoration: BoxDecoration(
+    final radius = BorderRadius.circular(AppRadius.card);
+    Widget content = Padding(padding: padding, child: child);
+    if (onTap != null) {
+      content = InkWell(borderRadius: radius, onTap: onTap, child: content);
+    }
+    // Zemin rengi Material'da durur: içteki ListTile ve dokunma dalgası onun
+    // üstüne çizilir. Renkli bir kutu olsaydı dalgayı örterdi.
+    return DecoratedBox(
+      decoration: BoxDecoration(borderRadius: radius, boxShadow: AppShadows.soft),
+      child: Material(
         color: AppColors.card,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        boxShadow: AppShadows.soft,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: content,
       ),
-      padding: padding,
-      child: child,
-    );
-
-    if (onTap == null) return card;
-
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      onTap: onTap,
-      child: card,
     );
   }
 }
