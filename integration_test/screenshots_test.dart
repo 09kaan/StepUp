@@ -37,12 +37,13 @@ void main() {
     // Çizim hataları (taşma vb.) testi bitirmesin; günlüğe yazılsın ki
     // düzeltilebilsin. Sonda eski işleyici geri konur, yoksa test bozulur.
     final originalOnError = FlutterError.onError;
-    var errorCount = 0;
+    // Uygulamanın print çıktısı flutter drive günlüğüne gelmez; hatalar
+    // reportData ile sürücüye gönderilir, o da günlüğe yazar.
+    final errors = <String>[];
     FlutterError.onError = (details) {
-      errorCount++;
-      debugPrint('SHOT-ERROR $errorCount: ${details.exceptionAsString()}');
-      debugPrint('SHOT-ERROR context: ${details.context}');
-      debugPrint('${details.stack}'.split('\n').take(12).join('\n'));
+      errors.add('${details.exceptionAsString()}\n'
+          'context: ${details.context}\n'
+          '${'${details.stack}'.split('\n').take(10).join('\n')}');
     };
     NotificationService.disabled = true;
     await initializeDateFormatting('tr_TR', null);
@@ -137,7 +138,7 @@ void main() {
     await shot('08_koyu_bugun');
 
     FlutterError.onError = originalOnError;
-    debugPrint('SHOT-ERRORS total: $errorCount');
+    (binding.reportData ??= <String, dynamic>{})['errors'] = errors;
   });
 }
 
