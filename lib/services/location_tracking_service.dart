@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../l10n/l10n.dart';
+
 enum GpsPowerMode {
   active,
   autoPaused,
@@ -59,11 +61,11 @@ class LocationTrackingService {
         ),
         foregroundNotificationConfig: ForegroundNotificationConfig(
           notificationTitle: isAutoPaused
-              ? 'Yürüyüş duraklatıldı'
-              : 'Yürüyüş kaydediliyor',
+              ? t('Yürüyüş duraklatıldı')
+              : t('Yürüyüş kaydediliyor'),
           notificationText: isAutoPaused
-              ? 'Hareket ettiğinde takip devam edecek'
-              : 'Rota takibi aktif',
+              ? t('Hareket ettiğinde takip devam edecek')
+              : t('Rota takibi aktif'),
           enableWakeLock: !isAutoPaused,
         ),
       );

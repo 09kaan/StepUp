@@ -13,6 +13,7 @@ import '../../shared/widgets/app_card.dart';
 import '../../theme/app_theme.dart';
 import 'walk_detail_screen.dart';
 import 'walk_tracking_controller.dart';
+import '../../l10n/l10n.dart';
 
 class WalkHistoryScreen extends ConsumerWidget {
   const WalkHistoryScreen({super.key});
@@ -23,11 +24,11 @@ class WalkHistoryScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Yürüyüş Geçmişi'),
+        title: Text(t('Yürüyüş Geçmişi')),
       ),
       body: asyncList.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorMessage('Yürüyüş geçmişi yüklenemedi. Uygulamayı kapatıp yeniden aç.', error: e),
+        error: (e, _) => ErrorMessage(t('Yürüyüş geçmişi yüklenemedi. Uygulamayı kapatıp yeniden aç.'), error: e),
         data: (list) {
           if (list.isEmpty) {
             return Center(
@@ -50,16 +51,16 @@ class WalkHistoryScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 18),
-                    const Text(
-                      'Henüz yürüyüş kaydı yok',
+                    Text(
+                      t('Henüz yürüyüş kaydı yok'),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Yürüyüş sekmesinden rotanı kaydetmeye başlayabilirsin.',
+                    Text(
+                      t('Yürüyüş sekmesinden rotanı kaydetmeye başlayabilirsin.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: AppColors.textMuted),
                     ),
@@ -91,8 +92,8 @@ class _WalkHistoryCard extends ConsumerWidget {
   String _formatDuration(int seconds) {
     final h = seconds ~/ 3600;
     final m = (seconds % 3600) ~/ 60;
-    if (h > 0) return '${h}s ${m}dk';
-    return '${m}dk';
+    if (h > 0) return t('{h} sa {m} dk', {'h': h, 'm': m});
+    return t('{m} dk', {'m': m});
   }
 
   @override
@@ -100,7 +101,7 @@ class _WalkHistoryCard extends ConsumerWidget {
     final s = session;
     final km = (s.distanceMeters / 1000).toStringAsFixed(2);
     final dur = _formatDuration(s.durationSeconds);
-    final dateStr = DateFormat('dd MMM yyyy • HH:mm', 'tr_TR').format(s.startTime);
+    final dateStr = DateFormat('d MMM y • HH:mm', L10n.dateLocale).format(s.startTime);
 
     return AppCard(
       onTap: () => Navigator.of(context).push(
@@ -139,7 +140,7 @@ class _WalkHistoryCard extends ConsumerWidget {
                 const SizedBox(height: 3),
                 Text(
                   dateStr,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: AppColors.textMuted,
                   ),
@@ -166,20 +167,20 @@ class _WalkHistoryCard extends ConsumerWidget {
           const SizedBox(width: 6),
           // Sağ: Silme menüsü veya Detay Oku
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, size: 20, color: AppColors.textMuted),
+            icon: Icon(Icons.more_vert, size: 20, color: AppColors.textMuted),
             onSelected: (val) {
               if (val == 'delete') {
                 _confirmDeleteWalk(context, ref, s);
               }
             },
             itemBuilder: (ctx) => [
-              const PopupMenuItem(
+              PopupMenuItem(
                 value: 'delete',
                 child: Row(
                   children: [
                     Icon(Icons.delete_outline, color: Colors.red, size: 18),
                     SizedBox(width: 8),
-                    Text('Yürüyüşü Sil', style: TextStyle(color: Colors.red)),
+                    Text(t('Yürüyüşü Sil'), style: TextStyle(color: Colors.red)),
                   ],
                 ),
               ),
@@ -212,10 +213,10 @@ class _MiniBadge extends StatelessWidget {
           const SizedBox(width: 3),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: Colors.black87,
+              color: AppColors.text,
             ),
           ),
         ],
@@ -324,19 +325,19 @@ Future<void> _confirmDeleteWalk(
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: const Text('Yürüyüşü sil'),
-      content: const Text(
-        'Bu yürüyüş kaydı kalıcı olarak silinecek. Emin misin?',
+      title: Text(t('Yürüyüşü sil')),
+      content: Text(
+        t('Bu yürüyüş kaydı kalıcı olarak silinecek. Emin misin?'),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Vazgeç'),
+          child: Text(t('Vazgeç')),
         ),
         FilledButton(
           style: FilledButton.styleFrom(backgroundColor: AppColors.accent),
           onPressed: () => Navigator.pop(ctx, true),
-          child: const Text('Sil'),
+          child: Text(t('Sil')),
         ),
       ],
     ),
@@ -349,7 +350,7 @@ Future<void> _confirmDeleteWalk(
 
   if (context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Yürüyüş silindi')),
+      SnackBar(content: Text(t('Yürüyüş silindi'))),
     );
   }
 }

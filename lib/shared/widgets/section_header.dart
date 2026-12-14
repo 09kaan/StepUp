@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/app_theme.dart';
+
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? trailing;
@@ -23,7 +25,7 @@ class SectionHeader extends StatelessWidget {
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
-                    ?.copyWith(color: Colors.black54)),
+                    ?.copyWith(color: AppColors.textMuted)),
         ],
       ),
     );

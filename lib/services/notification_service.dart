@@ -4,9 +4,11 @@ import 'package:isar/isar.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/l10n.dart';
 import '../models/daily_activity.dart';
 import '../models/walk_session.dart';
 import 'reminder_schedule.dart';
+import 'settings_repository.dart';
 
 class NotificationService {
   NotificationService._();
@@ -22,9 +24,9 @@ class NotificationService {
   /// Ekran görüntüsü testinde izin penceresi çıkmasın diye kapatılır.
   static bool disabled = false;
 
-  static const String reminderTitle = 'Bugünkü adım hedefin seni bekliyor 👟';
-  static const String reminderBody =
-      'Serini korumak için akşam kısa bir yürüyüşe ne dersin?';
+  static String get reminderTitle => t('Bugünkü adım hedefin seni bekliyor 👟');
+  static String get reminderBody =>
+      t('Serini korumak için kısa bir yürüyüşe ne dersin?');
 
   Future<void> init() async {
     tzdata.initializeTimeZones();
@@ -60,27 +62,30 @@ class NotificationService {
     return iosGranted ?? androidGranted ?? true;
   }
 
-  NotificationDetails get _details => const NotificationDetails(
+  NotificationDetails get _details => NotificationDetails(
         android: AndroidNotificationDetails(
           'daily_reminder',
-          'Günlük Hatırlatma',
-          channelDescription: 'Yürüyüş ve seri hatırlatmaları',
+          t('Günlük Hatırlatma'),
+          channelDescription: t('Yürüyüş ve seri hatırlatmaları'),
           importance: Importance.high,
           priority: Priority.high,
         ),
-        iOS: DarwinNotificationDetails(),
+        iOS: const DarwinNotificationDetails(),
       );
 
   /// Bugün yürüyüş kaydedildiyse ya da adım hedefi tutturulduysa bugünkü
   /// hatırlatmayı atlar; sonraki [reminderDays] günün her biri için birer
-  /// hatırlatma kurar. Uygulama her açılıp kapandığında yeniden hesaplanır.
-  Future<void> syncReminderWithTodayActivity(
-    Isar isar, {
-    int hour = 19,
-    int minute = 0,
-  }) async {
+  /// hatırlatma kurar. Saat ve açık/kapalı ayarı kullanıcının ayarından
+  /// okunur. Uygulama her açılıp kapandığında yeniden hesaplanır.
+  Future<void> syncReminderWithTodayActivity(Isar isar) async {
     if (disabled) return;
     try {
+      final settings = await SettingsRepository(isar).reminder();
+      if (!settings.enabled) {
+        await cancelDailyReminder();
+        return;
+      }
+
       final now = DateTime.now();
       final startOfToday = DateTime(now.year, now.month, now.day);
       final endOfToday = DateTime(now.year, now.month, now.day + 1);
@@ -104,8 +109,8 @@ class NotificationService {
         now: now,
         completedToday: hasWalkToday || hasReachedGoal,
         days: reminderDays,
-        hour: hour,
-        minute: minute,
+        hour: settings.hour,
+        minute: settings.minute,
       );
       for (var i = 0; i < times.length; i++) {
         await _plugin.zonedSchedule(

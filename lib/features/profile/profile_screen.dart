@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../shared/widgets/error_message.dart';
-
+import '../../l10n/l10n.dart';
 import '../../services/badge_service.dart';
+import '../../shared/format.dart';
 import '../../shared/widgets/app_card.dart';
+import '../../shared/widgets/error_message.dart';
 import '../../shared/widgets/section_header.dart';
 import '../../theme/app_theme.dart';
+import '../challenges/challenges_screen.dart';
 import '../dashboard/dashboard_controller.dart'; // streakProvider
-import '../stats/stats_screen.dart';
 import '../records/records_screen.dart';
+import '../settings/settings_screen.dart';
+import '../stats/stats_screen.dart';
 import 'profile_controller.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
+
+  void _open(BuildContext context, Widget screen) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => screen));
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -23,21 +29,12 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profil'),
+        title: Text(t('Profil')),
         actions: [
           IconButton(
-            icon: const Icon(Icons.emoji_events),
-            tooltip: 'Kişisel Rekorlar',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const RecordsScreen()),
-            ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.bar_chart),
-            tooltip: 'İstatistikler',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(builder: (_) => const StatsScreen()),
-            ),
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: t('Ayarlar'),
+            onPressed: () => _open(context, const SettingsScreen()),
           ),
         ],
       ),
@@ -53,23 +50,23 @@ class ProfileScreen extends ConsumerWidget {
               loading: () => const Padding(
                   padding: EdgeInsets.all(24),
                   child: Center(child: CircularProgressIndicator())),
-              error: (e, _) => ErrorMessage('İstatistikler yüklenemedi. Aşağı çekerek yeniden dene.', error: e, centered: false),
+              error: (e, _) => ErrorMessage(
+                  t('İstatistikler yüklenemedi. Aşağı çekerek yeniden dene.'),
+                  error: e,
+                  centered: false),
               data: (s) {
                 final streak = streakAsync.asData?.value;
                 final items = [
-                  _StatData('Toplam mesafe',
-                      '${s.totalWalkKm.toStringAsFixed(1)} km', Icons.straighten),
-                  _StatData('Yürüyüş sayısı', '${s.walkCount}',
+                  _StatData(t('Toplam mesafe'),
+                      '${formatDecimal(s.totalWalkKm, 1)} km', Icons.straighten),
+                  _StatData(t('Yürüyüş sayısı'), '${s.walkCount}',
                       Icons.directions_walk),
-                  _StatData('Toplam tırmanış',
+                  _StatData(t('Toplam tırmanış'),
                       '${s.totalElevationMeters.toStringAsFixed(0)} m',
                       Icons.terrain),
-                  _StatData('Tamamlanan görev', '${s.completedChallenges}',
-                      Icons.flag),
-                  _StatData('Güncel seri', '${streak?.current ?? 0} gün',
+                  _StatData(t('En uzun seri'),
+                      t('{n} gün', {'n': streak?.longest ?? 0}),
                       Icons.local_fire_department),
-                  _StatData('En uzun seri', '${streak?.longest ?? 0} gün',
-                      Icons.emoji_events),
                 ];
 
                 return GridView.count(
@@ -83,12 +80,44 @@ class ProfileScreen extends ConsumerWidget {
                 );
               },
             ),
+            const SizedBox(height: 20),
+            AppCard(
+              padding: EdgeInsets.zero,
+              child: Column(
+                children: [
+                  _LinkTile(
+                    icon: Icons.flag,
+                    title: t('Günlük Görevler'),
+                    onTap: () => _open(context, const ChallengesScreen()),
+                  ),
+                  _LinkTile(
+                    icon: Icons.bar_chart,
+                    title: t('İstatistikler'),
+                    onTap: () => _open(context, const StatsScreen()),
+                  ),
+                  _LinkTile(
+                    icon: Icons.emoji_events,
+                    title: t('Kişisel Rekorlar'),
+                    onTap: () => _open(context, const RecordsScreen()),
+                  ),
+                  _LinkTile(
+                    icon: Icons.settings,
+                    title: t('Ayarlar'),
+                    subtitle: t('Hedef, hatırlatma, tema, dil'),
+                    onTap: () => _open(context, const SettingsScreen()),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 24),
-            const SectionHeader('Rozetler'),
+            SectionHeader(t('Rozetler')),
             const SizedBox(height: 12),
             badgesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => ErrorMessage('Rozetler yüklenemedi. Aşağı çekerek yeniden dene.', error: e, centered: false),
+              error: (e, _) => ErrorMessage(
+                  t('Rozetler yüklenemedi. Aşağı çekerek yeniden dene.'),
+                  error: e,
+                  centered: false),
               data: (badges) => GridView.count(
                 crossAxisCount: 4,
                 shrinkWrap: true,
@@ -96,19 +125,39 @@ class ProfileScreen extends ConsumerWidget {
                 mainAxisSpacing: 14,
                 crossAxisSpacing: 8,
                 childAspectRatio: 0.74,
-                children:
-                    badges.map((b) => _BadgeTile(badge: b)).toList(),
+                children: badges.map((b) => _BadgeTile(badge: b)).toList(),
               ),
-            ),
-            const SizedBox(height: 24),
-            ListTile(
-              leading: const Icon(Icons.notifications_active),
-              title: const Text('Günlük hatırlatma (19:00)'),
-              subtitle: const Text('O gün yürümediysen akşam 19:00\'da hatırlatır'),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _LinkTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  const _LinkTile({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      leading: Icon(icon, color: AppColors.brandOnSurface),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+      subtitle: subtitle == null
+          ? null
+          : Text(subtitle!, style: TextStyle(color: AppColors.textMuted)),
+      trailing: Icon(Icons.chevron_right, color: AppColors.textMuted),
+      onTap: onTap,
     );
   }
 }
@@ -132,15 +181,14 @@ class _StatTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(data.icon, size: 20, color: AppColors.brand),
+          Icon(data.icon, size: 20, color: AppColors.brandOnSurface),
           const SizedBox(height: 8),
           Text(data.value,
-              style: const TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w800)),
+              style:
+                  const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
           const SizedBox(height: 2),
           Text(data.label,
-              style: const TextStyle(
-                  fontSize: 12, color: AppColors.textMuted)),
+              style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
         ],
       ),
     );
@@ -157,6 +205,7 @@ class _BadgeTile extends StatelessWidget {
 
     return Tooltip(
       message: '${badge.title}\n${badge.description}',
+      triggerMode: TooltipTriggerMode.tap,
       child: Column(
         children: [
           Container(
@@ -164,15 +213,15 @@ class _BadgeTile extends StatelessWidget {
             height: 56,
             decoration: BoxDecoration(
               color: earned
-                  ? AppColors.brand.withValues(alpha: 0.12)
-                  : const Color(0xFFEDEFEE),
+                  ? AppColors.brand.withValues(alpha: 0.14)
+                  : AppColors.track,
               shape: BoxShape.circle,
             ),
             child: Center(
               child: Icon(
                 badge.icon,
                 size: 26,
-                color: earned ? AppColors.brand : Colors.black26,
+                color: earned ? AppColors.brandOnSurface : AppColors.faint,
               ),
             ),
           ),
@@ -185,7 +234,7 @@ class _BadgeTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 11,
               fontWeight: earned ? FontWeight.w600 : FontWeight.w400,
-              color: earned ? Colors.black87 : Colors.black38,
+              color: earned ? AppColors.text : AppColors.textMuted,
             ),
           ),
         ],

@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../../../models/walk_session.dart';
 import '../../../theme/app_theme.dart';
+import '../../../l10n/l10n.dart';
 
 class ElevationProfileCard extends StatelessWidget {
   final WalkSession session;
@@ -110,7 +111,7 @@ class ElevationProfileCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppShadows.soft,
       ),
@@ -129,8 +130,8 @@ class ElevationProfileCard extends StatelessWidget {
                     size: 18, color: AppColors.brand),
               ),
               const SizedBox(width: 8),
-              const Text(
-                'Yükseklik Profili',
+              Text(
+                t('Yükseklik Profili'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -139,7 +140,7 @@ class ElevationProfileCard extends StatelessWidget {
               const Spacer(),
               Text(
                 '${dists.last.toStringAsFixed(2)} km',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textMuted,
@@ -168,31 +169,31 @@ class ElevationProfileCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _MiniStat(
-                label: 'En Düşük',
+                label: t('En Düşük'),
                 value: '${actualMinAlt.toStringAsFixed(0)} m',
                 icon: Icons.arrow_downward,
                 color: Colors.blue.shade600,
               ),
               _MiniStat(
-                label: 'En Yüksek',
+                label: t('En Yüksek'),
                 value: '${actualMaxAlt.toStringAsFixed(0)} m',
                 icon: Icons.arrow_upward,
                 color: Colors.red.shade600,
               ),
               _MiniStat(
-                label: 'Çıkış',
+                label: t('Çıkış'),
                 value: '+${session.elevationGainMeters.toStringAsFixed(0)} m',
                 icon: Icons.north_east,
                 color: Colors.green.shade600,
               ),
               _MiniStat(
-                label: 'İniş',
+                label: t('İniş'),
                 value: '-${loss.toStringAsFixed(0)} m',
                 icon: Icons.south_east,
                 color: Colors.teal.shade600,
               ),
               _MiniStat(
-                label: 'Maks Eğim',
+                label: t('Maks Eğim'),
                 value: '%${maxGrade.clamp(0, 35).toStringAsFixed(0)}',
                 icon: Icons.trending_up,
                 color: Colors.orange.shade700,
@@ -362,7 +363,7 @@ class _MiniStat extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: Colors.grey.shade900,
+                color: AppColors.text,
               ),
             ),
           ],
@@ -370,7 +371,7 @@ class _MiniStat extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             color: AppColors.textMuted,
           ),

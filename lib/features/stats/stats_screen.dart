@@ -6,18 +6,11 @@ import '../../shared/widgets/error_message.dart';
 import '../../services/stats_repository.dart';
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/section_header.dart';
+import '../../shared/format.dart';
+import '../../shared/widgets/step_bar_chart.dart';
 import '../../theme/app_theme.dart';
 import 'stats_controller.dart';
-
-String _fmt(int n) {
-  final s = n.toString();
-  final b = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
-    b.write(s[i]);
-  }
-  return b.toString();
-}
+import '../../l10n/l10n.dart';
 
 class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
@@ -36,7 +29,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
         : ref.watch(monthlyStatsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('İstatistikler')),
+      appBar: AppBar(title: Text(t('İstatistikler'))),
       body: RefreshIndicator(
         onRefresh: () async {
           ref.invalidate(weeklyStatsProvider);
@@ -47,9 +40,9 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
           children: [
             Center(
               child: SegmentedButton<bool>(
-                segments: const [
-                  ButtonSegment(value: true, label: Text('Hafta')),
-                  ButtonSegment(value: false, label: Text('Ay')),
+                segments: [
+                  ButtonSegment(value: true, label: Text(t('Hafta'))),
+                  ButtonSegment(value: false, label: Text(t('Ay'))),
                 ],
                 selected: {_weekly},
                 onSelectionChanged: (s) => setState(() => _weekly = s.first),
@@ -60,27 +53,31 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               loading: () => const Padding(
                   padding: EdgeInsets.all(40),
                   child: Center(child: CircularProgressIndicator())),
-              error: (e, _) => ErrorMessage('İstatistikler yüklenemedi. Aşağı çekerek yeniden dene.', error: e, centered: false),
+              error: (e, _) => ErrorMessage(t('İstatistikler yüklenemedi. Aşağı çekerek yeniden dene.'), error: e, centered: false),
               data: (s) => Column(
                 children: [
                   _SummaryGrid(summary: s),
                   const SizedBox(height: 20),
                   SectionHeader(
-                      _weekly ? 'Son 7 gun' : 'Son 30 gun',
-                      trailing: 'adim'),
+                      _weekly ? t('Son 7 gün') : t('Son 30 gün'),
+                      trailing: t('adım')),
                   const SizedBox(height: 8),
                   AppCard(
                     child: SizedBox(
                       height: 200,
                       child: s.bestSteps == 0
-                          ? const Center(
+                          ? Center(
                               child: Text(
-                                'Henuz veri yok.\nYurudukce grafigin dolacak.',
+                                t('Henüz veri yok.\nYürüdükçe grafiğin dolacak.'),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(color: AppColors.textMuted),
                               ),
                             )
-                          : _BarChart(days: s.days, weekly: _weekly),
+                          : StepBarChart(
+                              days: s.days,
+                              weekdayLabels: _weekly,
+                              height: 200,
+                            ),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -88,7 +85,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                     children: [
                       const Icon(Icons.circle, size: 10, color: AppColors.brand),
                       const SizedBox(width: 6),
-                      const Text('Hedefe ulasilan gun',
+                      Text(t('Hedefe ulaşılan gün'),
                           style: TextStyle(
                               fontSize: 12, color: AppColors.textMuted)),
                       const SizedBox(width: 16),
@@ -96,7 +93,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                           size: 10,
                           color: AppColors.brandSoft.withValues(alpha: 0.55)),
                       const SizedBox(width: 6),
-                      const Text('Diger gunler',
+                      Text(t('Diğer günler'),
                           style: TextStyle(
                               fontSize: 12, color: AppColors.textMuted)),
                     ],
@@ -118,11 +115,13 @@ class _SummaryGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = [
-      _S('Toplam adim', _fmt(summary.totalSteps), Icons.directions_walk),
-      _S('Gunluk ortalama', _fmt(summary.avgSteps), Icons.trending_up),
-      _S('Toplam mesafe', '${summary.totalKm.toStringAsFixed(1)} km',
+      _S(t('Toplam adım'), formatSteps(summary.totalSteps), Icons.directions_walk),
+      _S(t('Günlük ortalama'), formatSteps(summary.avgSteps), Icons.trending_up),
+      _S(t('Toplam mesafe'), '${formatDecimal(summary.totalKm, 1)} km',
           Icons.straighten),
-      _S('Hedefe ulasilan', '${summary.goalDays}/${summary.days.length} gun',
+      _S(t('En iyi gün'), formatSteps(summary.bestSteps), Icons.emoji_events),
+      _S(t('Çıkılan kat'), '${summary.totalFlights}', Icons.stairs),
+      _S(t('Hedefe ulaşılan'), t('{a}/{b} gün', {'a': summary.goalDays, 'b': summary.days.length}),
           Icons.flag),
     ];
     return GridView.count(
@@ -163,87 +162,9 @@ class _StatTile extends StatelessWidget {
           const SizedBox(height: 2),
           Text(data.label,
               style:
-                  const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                  TextStyle(fontSize: 12, color: AppColors.textMuted)),
         ],
       ),
     );
   }
-}
-
-class _BarChart extends StatelessWidget {
-  final List<DayStat> days;
-  final bool weekly;
-  const _BarChart({required this.days, required this.weekly});
-
-  @override
-  Widget build(BuildContext context) {
-    final maxSteps =
-        days.fold<int>(0, (m, d) => d.steps > m ? d.steps : m);
-    return CustomPaint(
-      painter:
-          _BarChartPainter(days: days, maxSteps: maxSteps, weekly: weekly),
-      child: const SizedBox.expand(),
-    );
-  }
-}
-
-class _BarChartPainter extends CustomPainter {
-  final List<DayStat> days;
-  final int maxSteps;
-  final bool weekly;
-  _BarChartPainter(
-      {required this.days, required this.maxSteps, required this.weekly});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (days.isEmpty) return;
-    const labelHeight = 18.0;
-    final chartHeight = size.height - labelHeight;
-    final n = days.length;
-    final slot = size.width / n;
-    final barWidth = (slot * (weekly ? 0.5 : 0.7)).clamp(2.0, 28.0);
-    final maxVal = maxSteps <= 0 ? 1 : maxSteps;
-
-    final reachedPaint = Paint()..color = AppColors.brand;
-    final normalPaint = Paint()
-      ..color = AppColors.brandSoft.withValues(alpha: 0.55);
-
-    final tp = TextPainter(textDirection: TextDirection.ltr);
-
-    for (int i = 0; i < n; i++) {
-      final d = days[i];
-      final h = (d.steps / maxVal) * (chartHeight - 6);
-      final cx = slot * i + slot / 2;
-      final left = cx - barWidth / 2;
-      final top = chartHeight - h;
-      final rrect = RRect.fromRectAndRadius(
-        Rect.fromLTWH(left, top, barWidth, h < 0 ? 0 : h),
-        const Radius.circular(6),
-      );
-      canvas.drawRRect(rrect, d.goalReached ? reachedPaint : normalPaint);
-
-      String? label;
-      if (weekly) {
-        const wd = ['Pt', 'Sa', 'Ca', 'Pe', 'Cu', 'Ct', 'Pz'];
-        label = wd[(d.day.weekday - 1) % 7];
-      } else if (i == 0 || i == n - 1 || d.day.day == 1 || i % 5 == 0) {
-        label = '${d.day.day}';
-      }
-      if (label != null) {
-        tp.text = TextSpan(
-          text: label,
-          style: const TextStyle(fontSize: 10, color: AppColors.textMuted),
-        );
-        tp.layout();
-        tp.paint(
-            canvas, Offset(cx - tp.width / 2, size.height - labelHeight + 4));
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BarChartPainter old) =>
-      old.days != days ||
-      old.maxSteps != maxSteps ||
-      old.weekly != weekly;
 }

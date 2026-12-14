@@ -90,7 +90,9 @@ workflows:
       - name: Ekran goruntuleri
         script: |
           set -eo pipefail
-          flutter drive --driver=test_driver/integration_test.dart --target=integration_test/screenshots_test.dart -d "$SIM_UDID"
+          for LANG in tr en; do
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/screenshots_test.dart -d "$SIM_UDID" --dart-define=SHOT_LANG=$LANG
+          done
           ls screenshots/*.png >/dev/null 2>&1 || { echo "Hic ekran goruntusu cikmadi"; exit 1; }
           ls -la screenshots
           sips -g pixelWidth -g pixelHeight screenshots/*.png

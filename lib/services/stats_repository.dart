@@ -7,7 +7,11 @@ class DayStat {
   final int steps;
   final double km;
   final bool goalReached;
+  final int flights;
+  final int goalSteps;
   const DayStat({
+    this.flights = 0,
+    this.goalSteps = 0,
     required this.day,
     required this.steps,
     required this.km,
@@ -22,7 +26,9 @@ class StatsSummary {
   final int avgSteps;
   final int goalDays;
   final int bestSteps;
+  final int totalFlights;
   const StatsSummary({
+    this.totalFlights = 0,
     required this.days,
     required this.totalSteps,
     required this.totalKm,
@@ -56,6 +62,7 @@ class StatsRepository {
     double totalKm = 0;
     int goalDays = 0;
     int bestSteps = 0;
+    int totalFlights = 0;
 
     for (int i = 0; i < days; i++) {
       final d = start.add(Duration(days: i));
@@ -63,7 +70,16 @@ class StatsRepository {
       final steps = a?.steps ?? 0;
       final km = (a?.distanceMeters ?? 0) / 1000;
       final reached = a?.goalReached ?? false;
-      list.add(DayStat(day: d, steps: steps, km: km, goalReached: reached));
+      final flights = a?.flightsClimbed ?? 0;
+      list.add(DayStat(
+        day: d,
+        steps: steps,
+        km: km,
+        goalReached: reached,
+        flights: flights,
+        goalSteps: a?.goalSteps ?? 0,
+      ));
+      totalFlights += flights;
       totalSteps += steps;
       totalKm += km;
       if (reached) goalDays++;
@@ -78,6 +94,7 @@ class StatsRepository {
       avgSteps: avg,
       goalDays: goalDays,
       bestSteps: bestSteps,
+      totalFlights: totalFlights,
     );
   }
 }

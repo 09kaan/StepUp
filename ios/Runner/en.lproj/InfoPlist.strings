@@ -1,0 +1,7 @@
+/* English names and permission texts. Turkish lives in tr.lproj. */
+"CFBundleDisplayName" = "Strideday";
+"NSHealthShareUsageDescription" = "Strideday reads your steps, distance and calories for your daily goal and challenges.";
+"NSHealthUpdateUsageDescription" = "Strideday does not write to Apple Health; it only reads your steps, distance and calories.";
+"NSMotionUsageDescription" = "Your motion data is used for live step and pace tracking.";
+"NSLocationWhenInUseUsageDescription" = "Strideday uses your location during a walk to show your route on the map.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "After you start a walk, Strideday uses your location to keep recording your route while the screen is off.";

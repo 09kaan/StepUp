@@ -5,33 +5,12 @@ import '../../shared/widgets/error_message.dart';
 
 import '../../shared/widgets/app_card.dart';
 import '../../shared/widgets/section_header.dart';
+import '../../shared/format.dart';
 import '../../theme/app_theme.dart';
 import 'records_controller.dart';
+import '../../l10n/l10n.dart';
 
-String _fmt(int n) {
-  final s = n.toString();
-  final b = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
-    b.write(s[i]);
-  }
-  return b.toString();
-}
-
-String _dur(int seconds) {
-  final h = seconds ~/ 3600;
-  final m = (seconds % 3600) ~/ 60;
-  return h > 0 ? '${h}s ${m}dk' : '${m}dk';
-}
-
-String _date(DateTime? d) {
-  if (d == null) return '-';
-  const months = [
-    '', 'Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz',
-    'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'
-  ];
-  return '${d.day} ${months[d.month]} ${d.year}';
-}
+String _date(DateTime? d) => d == null ? '-' : formatDate(d);
 
 class RecordsScreen extends ConsumerWidget {
   const RecordsScreen({super.key});
@@ -40,14 +19,14 @@ class RecordsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(recordsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Kişisel Rekorlar')),
+      appBar: AppBar(title: Text(t('Kişisel Rekorlar'))),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(recordsProvider),
         child: async.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (e, _) => ListView(
             children: [
-              ErrorMessage('Rekorlar yüklenemedi. Aşağı çekerek yeniden dene.', error: e),
+              ErrorMessage(t('Rekorlar yüklenemedi. Aşağı çekerek yeniden dene.'), error: e),
             ],
           ),
           data: (r) {
@@ -55,12 +34,12 @@ class RecordsScreen extends ConsumerWidget {
                 r.bestDaySteps > 0 || r.longestWalkKm > 0 || r.highestElevation > 0;
             if (!hasData) {
               return ListView(
-                children: const [
+                children: [
                   Padding(
                     padding: EdgeInsets.all(40),
                     child: Center(
                       child: Text(
-                        'Henüz rekor yok.\nYürüdükçe rekorların burada birikecek.',
+                        t('Henüz rekor yok.\nYürüdükçe rekorların burada birikecek.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: AppColors.textMuted),
                       ),
@@ -70,24 +49,24 @@ class RecordsScreen extends ConsumerWidget {
               );
             }
             final items = <_Rec>[
-              _Rec(Icons.local_fire_department, 'En uzun seri',
-                  '${r.longestStreak} gün', 'Üst üste hedef tutturma'),
-              _Rec(Icons.directions_walk, 'En çok adım (gün)',
-                  _fmt(r.bestDaySteps), _date(r.bestDayDate)),
-              _Rec(Icons.route, 'En uzun yürüyüş',
-                  '${r.longestWalkKm.toStringAsFixed(2)} km',
+              _Rec(Icons.local_fire_department, t('En uzun seri'),
+                  t('{n} gün', {'n': r.longestStreak}), t('Üst üste hedef tutturma')),
+              _Rec(Icons.directions_walk, t('En çok adım (gün)'),
+                  formatSteps(r.bestDaySteps), _date(r.bestDayDate)),
+              _Rec(Icons.route, t('En uzun yürüyüş'),
+                  '${formatDecimal(r.longestWalkKm, 2)} km',
                   _date(r.longestWalkDate)),
-              _Rec(Icons.timer, 'En uzun süre', _dur(r.longestWalkSeconds),
+              _Rec(Icons.timer, t('En uzun süre'), formatDuration(r.longestWalkSeconds),
                   _date(r.longestWalkDate)),
               if (r.highestElevation > 0)
-                _Rec(Icons.terrain, 'En çok tırmanış',
+                _Rec(Icons.terrain, t('En çok tırmanış'),
                     '${r.highestElevation.toStringAsFixed(0)} m',
                     _date(r.highestElevationDate)),
             ];
             return ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               children: [
-                const SectionHeader('Tüm zamanlar'),
+                SectionHeader(t('Tüm zamanlar')),
                 const SizedBox(height: 8),
                 ...items.map(
                   (e) => Padding(
@@ -99,9 +78,9 @@ class RecordsScreen extends ConsumerWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _Mini('Toplam adım', _fmt(r.totalSteps)),
-                      _Mini('Toplam mesafe',
-                          '${r.totalKm.toStringAsFixed(1)} km'),
+                      _Mini(t('Toplam adım'), formatSteps(r.totalSteps)),
+                      _Mini(t('Toplam mesafe'),
+                          '${formatDecimal(r.totalKm, 1)} km'),
                     ],
                   ),
                 ),
@@ -150,7 +129,7 @@ class _RecordCard extends StatelessWidget {
                         fontSize: 13, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text(rec.subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 12, color: AppColors.textMuted)),
               ],
             ),
@@ -178,7 +157,7 @@ class _Mini extends StatelessWidget {
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         const SizedBox(height: 2),
         Text(label,
-            style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+            style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
       ],
     );
   }

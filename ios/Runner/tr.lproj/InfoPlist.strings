@@ -1,0 +1,7 @@
+/* Türkçe ad ve izin metinleri. */
+"CFBundleDisplayName" = "Yürüyelim";
+"NSHealthShareUsageDescription" = "Adım, mesafe ve kalori verini günlük hedef ve görevler için okuyoruz.";
+"NSHealthUpdateUsageDescription" = "Yürüyelim, Apple Sağlık'a veri yazmaz; adım, mesafe ve kalori verini yalnız okur.";
+"NSMotionUsageDescription" = "Canlı adım ve tempo takibi için hareket verini kullanıyoruz.";
+"NSLocationWhenInUseUsageDescription" = "Yürüyelim, yürüyüş rotanı haritada gösterebilmek için yürüyüş sırasında konumunu kullanır.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Yürüyelim, yürüyüşünü sen başlattıktan sonra ekran kapalıyken de rotanı kaydedebilmek için konumunu kullanır.";

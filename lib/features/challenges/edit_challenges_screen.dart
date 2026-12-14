@@ -6,17 +6,18 @@ import '../../shared/widgets/error_message.dart';
 import '../../models/challenge.dart';
 import '../../models/challenge_template.dart';
 import 'challenge_controller.dart';
+import '../../l10n/l10n.dart';
 
 String _unitLabel(ChallengeUnit u) {
   switch (u) {
     case ChallengeUnit.reps:
-      return 'tekrar';
+      return t('tekrar');
     case ChallengeUnit.steps:
-      return 'adım';
+      return t('adım');
     case ChallengeUnit.km:
       return 'km';
     case ChallengeUnit.minutes:
-      return 'dk';
+      return t('dk');
   }
 }
 
@@ -54,14 +55,14 @@ class _EditChallengesScreenState
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(isNew ? 'Yeni görev' : 'Görevi düzenle'),
+          title: Text(isNew ? t('Yeni görev') : t('Görevi düzenle')),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: titleCtrl,
-                  decoration: const InputDecoration(labelText: 'Görev adı'),
+                  decoration: InputDecoration(labelText: t('Görev adı')),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -69,12 +70,12 @@ class _EditChallengesScreenState
                   keyboardType: const TextInputType.numberWithOptions(
                       decimal: true),
                   decoration:
-                      const InputDecoration(labelText: 'Hedef değeri'),
+                      InputDecoration(labelText: t('Hedef değeri')),
                 ),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<ChallengeUnit>(
                   value: unit,
-                  decoration: const InputDecoration(labelText: 'Birim'),
+                  decoration: InputDecoration(labelText: t('Birim')),
                   items: ChallengeUnit.values
                       .map((u) => DropdownMenuItem(
                           value: u, child: Text(_unitLabel(u))))
@@ -84,15 +85,15 @@ class _EditChallengesScreenState
                 const SizedBox(height: 12),
                 DropdownButtonFormField<VerificationKind>(
                   value: verification,
-                  decoration: const InputDecoration(labelText: 'Onay türü'),
-                  items: const [
+                  decoration: InputDecoration(labelText: t('Onay türü')),
+                  items: [
                     DropdownMenuItem(
                       value: VerificationKind.manual,
-                      child: Text('Elle onay'),
+                      child: Text(t('Elle onay')),
                     ),
                     DropdownMenuItem(
                       value: VerificationKind.auto,
-                      child: Text('Otomatik (km mesafe)'),
+                      child: Text(t('Otomatik (km mesafe)')),
                     ),
                   ],
                   onChanged: (v) =>
@@ -104,11 +105,11 @@ class _EditChallengesScreenState
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Vazgeç'),
+              child: Text(t('Vazgeç')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Kaydet'),
+              child: Text(t('Kaydet')),
             ),
           ],
         ),
@@ -120,17 +121,17 @@ class _EditChallengesScreenState
     final goal = double.tryParse(goalCtrl.text.replaceAll(',', '.')) ?? 0;
     if (titleCtrl.text.trim().isEmpty || goal <= 0) return;
 
-    final t = existing ?? ChallengeTemplate();
-    t.title = titleCtrl.text.trim();
-    t.goalValue = goal;
-    t.unit = unit;
-    t.verification = verification;
+    final tpl = existing ?? ChallengeTemplate();
+    tpl.title = titleCtrl.text.trim();
+    tpl.goalValue = goal;
+    tpl.unit = unit;
+    tpl.verification = verification;
 
     if (isNew) {
-      t.sortOrder = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+      tpl.sortOrder = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     }
 
-    await ref.read(challengeTemplateRepoProvider).save(t);
+    await ref.read(challengeTemplateRepoProvider).save(tpl);
     ref.invalidate(challengeSuggestionsProvider);
   }
 
@@ -142,10 +143,10 @@ class _EditChallengesScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Görevleri Düzenle'),
+        title: Text(t('Görevleri Düzenle')),
         actions: [
           IconButton(
-            tooltip: 'Bugünü yenile',
+            tooltip: t('Bugünü yenile'),
             icon: const Icon(Icons.refresh),
             onPressed: () async {
               await ref.read(challengeRepoProvider).regenerateToday();
@@ -153,8 +154,8 @@ class _EditChallengesScreenState
 
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Bugünkü görevler şablonlardan yenilendi.'),
+                  SnackBar(
+                    content: Text(t('Bugünkü görevler şablonlardan yenilendi.')),
                   ),
                 );
               }
@@ -165,15 +166,15 @@ class _EditChallengesScreenState
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _edit(null),
         icon: const Icon(Icons.add),
-        label: const Text('Görev ekle'),
+        label: Text(t('Görev ekle')),
       ),
       body: asyncTemplates.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorMessage('Görev listesi yüklenemedi. Geri dönüp yeniden dene.', error: e),
+        error: (e, _) => ErrorMessage(t('Görev listesi yüklenemedi. Geri dönüp yeniden dene.'), error: e),
         data: (list) {
           if (list.isEmpty) {
-            return const Center(
-              child: Text('Henüz görev yok. Alttan ekle.'),
+            return Center(
+              child: Text(t('Henüz görev yok. Alttan ekle.')),
             );
           }
 
@@ -182,11 +183,11 @@ class _EditChallengesScreenState
             itemCount: list.length,
             separatorBuilder: (_, __) => const Divider(height: 1),
             itemBuilder: (context, i) {
-              final t = list[i];
-              final suggested = suggestions[t.id];
+              final tpl = list[i];
+              final suggested = suggestions[tpl.id];
 
               return Dismissible(
-                key: ValueKey(t.id),
+                key: ValueKey(tpl.id),
                 direction: DismissDirection.endToStart,
                 background: Container(
                   color: Colors.red,
@@ -195,26 +196,26 @@ class _EditChallengesScreenState
                   child: const Icon(Icons.delete, color: Colors.white),
                 ),
                 onDismissed: (_) {
-                  ref.read(challengeTemplateRepoProvider).delete(t.id);
+                  ref.read(challengeTemplateRepoProvider).delete(tpl.id);
                   ref.invalidate(challengeSuggestionsProvider);
                 },
                 child: Column(
                   children: [
                     ListTile(
                       leading: Switch(
-                        value: t.enabled,
+                        value: tpl.enabled,
                         onChanged: (v) => ref
                             .read(challengeTemplateRepoProvider)
-                            .setEnabled(t.id, v),
+                            .setEnabled(tpl.id, v),
                       ),
-                      title: Text(t.title),
+                      title: Text(t(tpl.title)),
                       subtitle: Text(
-                        '${_num(t.goalValue)} ${_unitLabel(t.unit)} • '
-                        '${t.verification == VerificationKind.auto ? 'otomatik' : 'elle onay'}',
+                        '${_num(tpl.goalValue)} ${_unitLabel(tpl.unit)} • '
+                        '${tpl.verification == VerificationKind.auto ? t('otomatik') : t('elle onay')}',
                       ),
                       trailing: IconButton(
                         icon: const Icon(Icons.edit),
-                        onPressed: () => _edit(t),
+                        onPressed: () => _edit(tpl),
                       ),
                     ),
                     if (suggested != null)
@@ -227,17 +228,17 @@ class _EditChallengesScreenState
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                  'Son 7 gün hep tamamladın — ${_num(suggested)} ${_unitLabel(t.unit)} yapalım mı?'),
+                                  t('Son 7 gün hep tamamladın — {n} {u} yapalım mı?', {'n': _num(suggested), 'u': _unitLabel(tpl.unit)})),
                             ),
                             TextButton(
                               onPressed: () async {
-                                t.goalValue = suggested;
+                                tpl.goalValue = suggested;
                                 await ref
                                     .read(challengeTemplateRepoProvider)
-                                    .save(t);
+                                    .save(tpl);
                                 ref.invalidate(challengeSuggestionsProvider);
                               },
-                              child: const Text('Yükselt'),
+                              child: Text(t('Yükselt')),
                             ),
                           ],
                         ),

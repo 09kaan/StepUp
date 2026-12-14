@@ -1,5 +1,7 @@
 import 'package:isar/isar.dart';
 
+import '../l10n/l10n.dart';
+
 part 'walk_session.g.dart';
 
 @collection
@@ -53,10 +55,10 @@ class WalkSession {
   String get displayTitle {
     if (title != null && title!.trim().isNotEmpty) return title!;
     final h = startTime.hour;
-    if (h >= 5 && h < 11) return 'Sabah Yürüyüşü';
-    if (h >= 11 && h < 16) return 'Öğle Yürüyüşü';
-    if (h >= 16 && h < 21) return 'Akşam Yürüyüşü';
-    return 'Gece Yürüyüşü';
+    if (h >= 5 && h < 11) return t('Sabah Yürüyüşü');
+    if (h >= 11 && h < 16) return t('Öğle Yürüyüşü');
+    if (h >= 16 && h < 21) return t('Akşam Yürüyüşü');
+    return t('Gece Yürüyüşü');
   }
 
   @ignore
@@ -80,7 +82,7 @@ class WalkSession {
   @ignore
   String get averageSpeedFormatted {
     if (averageSpeedKmh <= 0) return '-';
-    return '${averageSpeedKmh.toStringAsFixed(1)} km/sa';
+    return t('{v} km/sa', {'v': averageSpeedKmh.toStringAsFixed(1)});
   }
 
   @ignore

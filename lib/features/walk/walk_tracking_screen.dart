@@ -2,6 +2,8 @@ import 'package:apple_maps_flutter/apple_maps_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
+import '../../shared/format.dart';
 import '../../theme/app_theme.dart';
 import 'walk_detail_screen.dart';
 import 'walk_history_screen.dart';
@@ -37,13 +39,6 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
     }
   }
 
-  String _fmt(Duration d) {
-    final h = d.inHours.toString().padLeft(2, '0');
-    final m = (d.inMinutes % 60).toString().padLeft(2, '0');
-    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
-    return '$h:$m:$s';
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(walkTrackingControllerProvider);
@@ -59,25 +54,12 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
             segment.map((p) => LatLng(p.latitude, p.longitude)).toList())
         .toList();
 
-    final averageSpeedKmh =
-        state.distanceMeters > 0 && state.elapsed.inSeconds > 0
-            ? (state.distanceMeters / state.elapsed.inSeconds) * 3.6
-            : 0.0;
-
-    final paceFormatted = () {
-      if (state.distanceMeters <= 0 || state.elapsed.inSeconds <= 0) {
-        return '-';
-      }
-      final paceSecPerKm =
-          (state.elapsed.inSeconds / (state.distanceMeters / 1000)).round();
-      final m = paceSecPerKm ~/ 60;
-      final s = paceSecPerKm % 60;
-      return "$m'${s.toString().padLeft(2, '0')}\"/km";
-    }();
+    final paceFormatted =
+        formatPace(state.distanceMeters, state.elapsed.inSeconds);
 
     final gradeText = state.isPaused || !state.hasRecentGrade
         ? '-'
-        : '%${state.currentGradePercent.toStringAsFixed(1)}';
+        : '%${formatDecimal(state.currentGradePercent, 1)}';
 
     final center = mapPoints.isNotEmpty
         ? mapPoints.last
@@ -85,11 +67,11 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Yürüyüş Rotası'),
+        title: Text(t('Yürüyüş')),
         actions: [
           IconButton(
             icon: const Icon(Icons.history),
-            tooltip: 'Geçmiş',
+            tooltip: t('Geçmiş'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const WalkHistoryScreen()),
             ),
@@ -154,8 +136,8 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
                             const SizedBox(width: 5),
                             Text(
                               state.isAutoPaused
-                                  ? 'Otomatik Duraklatıldı'
-                                  : 'Duraklatıldı',
+                                  ? t('Otomatik Duraklatıldı')
+                                  : t('Duraklatıldı'),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -183,18 +165,18 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
                             ),
                           ],
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.gps_off,
                               color: Colors.white,
                               size: 16,
                             ),
-                            SizedBox(width: 5),
+                            const SizedBox(width: 5),
                             Text(
-                              'GPS Sinyali Zayıf',
-                              style: TextStyle(
+                              t('GPS Sinyali Zayıf'),
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
@@ -215,7 +197,9 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
               children: [
                 if (state.hasRecoveredSession) ...[
                   Card(
-                    color: Colors.orange.shade50,
+                    color: AppColors.dark
+                        ? Colors.orange.shade900.withValues(alpha: 0.25)
+                        : Colors.orange.shade50,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -225,14 +209,14 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         children: [
-                          const Row(
+                          Row(
                             children: [
-                              Icon(Icons.restore, color: Colors.orange),
-                              SizedBox(width: 8),
+                              const Icon(Icons.restore, color: Colors.orange),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'Yarım kalan yürüyüş bulundu',
-                                  style: TextStyle(
+                                  t('Yarım kalan yürüyüş bulundu'),
+                                  style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 15,
                                   ),
@@ -242,10 +226,13 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            '${(state.distanceMeters / 1000).toStringAsFixed(2)} km'
-                            ' • ${state.elapsed.inMinutes} dk (${state.points.length} GPS noktası)',
+                            '${formatDecimal(state.distanceMeters / 1000, 2)} km'
+                            ' • ${formatDuration(state.elapsed.inSeconds)} • '
+                            '${t('{n} GPS noktası', {'n': state.points.length})}',
                             style: TextStyle(
-                              color: Colors.orange.shade900,
+                              color: AppColors.dark
+                                  ? Colors.orange.shade200
+                                  : Colors.orange.shade900,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -258,7 +245,7 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
                                   style: TextButton.styleFrom(
                                     foregroundColor: Colors.red.shade700,
                                   ),
-                                  child: const Text('Sil'),
+                                  child: Text(t('Sil')),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -275,7 +262,7 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
                                       );
                                     }
                                   },
-                                  child: const Text('Bitir'),
+                                  child: Text(t('Bitir')),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -285,7 +272,7 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
                                   style: FilledButton.styleFrom(
                                     backgroundColor: AppColors.brand,
                                   ),
-                                  child: const Text('Devam Et'),
+                                  child: Text(t('Devam Et')),
                                 ),
                               ),
                             ],
@@ -308,50 +295,30 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
                   children: [
                     Expanded(
                       child: _WalkStat(
-                        value:
-                            '${(state.distanceMeters / 1000).toStringAsFixed(2)} km',
-                        label: 'Mesafe',
+                        value: formatDecimal(state.distanceMeters / 1000, 2),
+                        unit: 'km',
+                        label: t('Mesafe'),
                       ),
                     ),
                     Expanded(
                       child: _WalkStat(
-                        value: _fmt(state.elapsed),
-                        label: 'Süre',
+                        value: formatStopwatch(state.elapsed),
+                        label: t('Süre'),
                       ),
                     ),
                     Expanded(
                       child: _WalkStat(
-                        value: averageSpeedKmh > 0
-                            ? '${averageSpeedKmh.toStringAsFixed(1)} km/sa'
-                            : '-',
-                        label: 'Ort. Hız',
+                        value: paceFormatted,
+                        label: t('Tempo'),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _WalkStat(
-                        value: paceFormatted,
-                        label: 'Ort. Tempo',
-                      ),
-                    ),
-                    Expanded(
-                      child: _WalkStat(
-                        value:
-                            '${state.elevationGainMeters.toStringAsFixed(0)} m',
-                        label: 'Tırmanış',
-                      ),
-                    ),
-                    Expanded(
-                      child: _WalkStat(
-                        value: gradeText,
-                        label: 'Güncel Eğim',
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 10),
+                Text(
+                  '${t('Tırmanış')} ${state.elevationGainMeters.toStringAsFixed(0)} m'
+                  '  ·  ${t('Eğim')} $gradeText',
+                  style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                 ),
                 const SizedBox(height: 18),
                 if (!state.hasRecoveredSession)
@@ -389,7 +356,7 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
                                     : Colors.orange.shade700,
                               ),
                               label: Text(
-                                state.isPaused ? 'Devam Et' : 'Duraklat',
+                                state.isPaused ? t('Devam Et') : t('Duraklat'),
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -428,7 +395,7 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
                                 ),
                               ),
                               icon: const Icon(Icons.stop),
-                              label: const Text('Bitir'),
+                              label: Text(t('Bitir')),
                             ),
                           ),
                         ),
@@ -451,7 +418,7 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
                         ),
                         onPressed: controller.start,
                         icon: const Icon(Icons.play_arrow),
-                        label: const Text('Yürüyüşü Başlat'),
+                        label: Text(t('Yürüyüşü Başlat')),
                       ),
                     ),
               ],
@@ -465,9 +432,10 @@ class _WalkTrackingScreenState extends ConsumerState<WalkTrackingScreen>
 
 class _WalkStat extends StatelessWidget {
   final String value;
+  final String? unit;
   final String label;
 
-  const _WalkStat({required this.value, required this.label});
+  const _WalkStat({required this.value, required this.label, this.unit});
 
   @override
   Widget build(BuildContext context) {
@@ -475,21 +443,28 @@ class _WalkStat extends StatelessWidget {
       children: [
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(
-            value,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
+          child: Text.rich(
+            TextSpan(
+              text: value,
+              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+              children: [
+                if (unit != null)
+                  TextSpan(
+                    text: ' $unit',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+              ],
             ),
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.textMuted,
-          ),
+          style: TextStyle(fontSize: 13, color: AppColors.textMuted),
         ),
       ],
     );

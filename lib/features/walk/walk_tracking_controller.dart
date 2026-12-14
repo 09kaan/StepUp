@@ -11,6 +11,7 @@ import '../../models/walk_session.dart';
 import '../../services/location_tracking_service.dart';
 import '../../services/notification_service.dart';
 import '../../services/step_service.dart';
+import '../../l10n/l10n.dart';
 
 final locationServiceProvider =
     Provider((ref) => LocationTrackingService());
@@ -243,7 +244,7 @@ class WalkTrackingController extends StateNotifier<WalkTrackingState> {
     } catch (error) {
       state = state.copyWith(
         isRestoring: false,
-        error: 'Yarım kalan yürüyüş kontrol edilemedi.',
+        error: t('Yarım kalan yürüyüş kontrol edilemedi.'),
       );
     }
   }
@@ -252,7 +253,7 @@ class WalkTrackingController extends StateNotifier<WalkTrackingState> {
     final service = _ref.read(locationServiceProvider);
     final ok = await service.ensurePermission();
     if (!ok) {
-      state = state.copyWith(error: 'Konum izni gerekli. Ayarlardan izin ver.');
+      state = state.copyWith(error: t('Konum izni gerekli. Ayarlardan izin ver.'));
       return;
     }
 
@@ -579,7 +580,7 @@ class WalkTrackingController extends StateNotifier<WalkTrackingState> {
 
     if (!allowed) {
       state = state.copyWith(
-        error: 'Devam etmek için konum izni gerekli.',
+        error: t('Devam etmek için konum izni gerekli.'),
       );
       return;
     }
@@ -650,7 +651,7 @@ class WalkTrackingController extends StateNotifier<WalkTrackingState> {
 
   void _handleLocationError(dynamic error) {
     state = state.copyWith(
-      error: 'Konum alınamadı. GPS ayarlarını kontrol et.',
+      error: t('Konum alınamadı. GPS ayarlarını kontrol et.'),
     );
   }
 

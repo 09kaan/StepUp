@@ -14,6 +14,8 @@ import 'services/gpx_export_service.dart';
 import 'widgets/duration_breakdown_card.dart';
 import 'widgets/elevation_profile_card.dart';
 import 'widgets/walk_splits_card.dart';
+import '../../l10n/l10n.dart';
+import '../../shared/format.dart';
 
 class WalkDetailScreen extends ConsumerStatefulWidget {
   final WalkSession session;
@@ -172,8 +174,8 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
       debugPrint('GPX dışa aktarılamadı: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Rota dosyası paylaşılamadı. Biraz sonra yeniden dene.'),
+          SnackBar(
+            content: Text(t('Rota dosyası paylaşılamadı. Biraz sonra yeniden dene.')),
             duration: Duration(seconds: 10),
           ),
         );
@@ -191,22 +193,22 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Yürüyüş Adı'),
+        title: Text(t('Yürüyüş Adı')),
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'Örn: Kadıköy Sahil Yürüyüşü',
+          decoration: InputDecoration(
+            hintText: t('Örn: Kadıköy Sahil Yürüyüşü'),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Vazgeç'),
+            child: Text(t('Vazgeç')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Kaydet'),
+            child: Text(t('Kaydet')),
           ),
         ],
       ),
@@ -230,19 +232,19 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Yürüyüşü sil'),
-        content: const Text(
-          'Bu yürüyüş kaydı kalıcı olarak silinecek. Emin misin?',
+        title: Text(t('Yürüyüşü sil')),
+        content: Text(
+          t('Bu yürüyüş kaydı kalıcı olarak silinecek. Emin misin?'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Vazgeç'),
+            child: Text(t('Vazgeç')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: AppColors.accent),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Sil'),
+            child: Text(t('Sil')),
           ),
         ],
       ),
@@ -258,15 +260,6 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
     }
   }
 
-  String _formatDuration(int seconds) {
-    final h = seconds ~/ 3600;
-    final m = (seconds % 3600) ~/ 60;
-    final s = seconds % 60;
-    if (h > 0) return '${h}s ${m}dk';
-    if (m > 0) return '${m}dk ${s}sn';
-    return '${s}sn';
-  }
-
   @override
   Widget build(BuildContext context) {
     final points =
@@ -276,7 +269,7 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
         ? points[points.length ~/ 2]
         : const LatLng(41.0082, 28.9784);
 
-    final dateStr = DateFormat('dd MMMM yyyy, HH:mm', 'tr_TR')
+    final dateStr = DateFormat('d MMMM y, HH:mm', L10n.dateLocale)
         .format(_session.startTime);
 
     final polylines = _buildGradePolylines(_session.points);
@@ -301,7 +294,7 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
                 ),
               ),
               const SizedBox(width: 6),
-              const Icon(Icons.edit, size: 16, color: AppColors.textMuted),
+              Icon(Icons.edit, size: 16, color: AppColors.textMuted),
             ],
           ),
         ),
@@ -314,12 +307,12 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.ios_share),
-            tooltip: 'GPX Dışa Aktar',
+            tooltip: t('GPX Dışa Aktar'),
             onPressed: _exportGpx,
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Sil',
+            tooltip: t('Sil'),
             onPressed: _confirmDelete,
           ),
         ],
@@ -347,24 +340,24 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
                         Annotation(
                           annotationId: AnnotationId('start'),
                           position: points.first,
-                          infoWindow: const InfoWindow(title: 'Başlangıç'),
+                          infoWindow: InfoWindow(title: t('Başlangıç')),
                         ),
                         Annotation(
                           annotationId: AnnotationId('end'),
                           position: points.last,
-                          infoWindow: const InfoWindow(title: 'Bitiş'),
+                          infoWindow: InfoWindow(title: t('Bitiş')),
                         ),
                       },
                     )
                   : Container(
-                      color: const Color(0xFFF4F7F6),
+                      color: AppColors.bg,
                       alignment: Alignment.center,
-                      child: const Padding(
-                        padding: EdgeInsets.all(32),
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
                         child: Text(
-                          'Bu yürüyüş için kayıtlı rota koordinatı yok.',
+                          t('Bu yürüyüş için kayıtlı rota koordinatı yok.'),
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Color(0xFF6B7280)),
+                          style: TextStyle(color: AppColors.textMuted),
                         ),
                       ),
                     ),
@@ -384,7 +377,7 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
                     children: [
                       Text(
                         dateStr,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: AppColors.textMuted,
                           fontWeight: FontWeight.w500,
@@ -393,14 +386,14 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
                       InkWell(
                         onTap: _editTitle,
                         borderRadius: BorderRadius.circular(8),
-                        child: const Padding(
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
                           child: Text(
-                            'Adı Değiştir',
+                            t('Adı Değiştir'),
                             style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.brand,
+                              color: AppColors.brandOnSurface,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -410,50 +403,44 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
                   ),
                   const SizedBox(height: 14),
 
-                  // 1. Sıra: Mesafe, Hareket Süresi, Ortalama Tempo
+                  // Ana üç değer; hız tempoyla aynı bilgiyi verdiği için gösterilmez.
                   Row(
                     children: [
                       Expanded(
                         child: _MetricTile(
-                          label: 'Mesafe',
+                          label: t('Mesafe'),
                           value:
-                              '${(_session.distanceMeters / 1000).toStringAsFixed(2)} km',
+                              '${formatDecimal(_session.distanceMeters / 1000, 2)} km',
                           icon: Icons.straighten,
+                          large: true,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: _MetricTile(
-                          label: 'Hareket Süresi',
-                          value: _formatDuration(_session.durationSeconds),
+                          label: t('Hareket Süresi'),
+                          value: formatDuration(_session.durationSeconds),
                           icon: Icons.timer,
+                          large: true,
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: _MetricTile(
-                          label: 'Ort. Tempo',
+                          label: t('Ort. Tempo'),
                           value: _session.paceFormatted,
                           icon: Icons.speed,
+                          large: true,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  // 2. Sıra: Ortalama Hız, Tırmanış, Çıkış Eğimi
                   Row(
                     children: [
                       Expanded(
                         child: _MetricTile(
-                          label: 'Ort. Hız',
-                          value: _session.averageSpeedFormatted,
-                          icon: Icons.speed,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _MetricTile(
-                          label: 'Tırmanış',
+                          label: t('Tırmanış'),
                           value:
                               '${_session.elevationGainMeters.toStringAsFixed(0)} m',
                           icon: Icons.terrain,
@@ -462,21 +449,7 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: _MetricTile(
-                          label: 'Çıkış Eğimi',
-                          value:
-                              '%${_session.avgGradePercent.toStringAsFixed(1)}',
-                          icon: Icons.trending_up,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  // 3. Sıra: Kalori, Maksimum Rakım, Duraklama Süresi
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _MetricTile(
-                          label: 'Kalori',
+                          label: t('Kalori'),
                           value:
                               '${_session.caloriesEstimated.toStringAsFixed(0)} kcal',
                           icon: Icons.local_fire_department,
@@ -485,22 +458,18 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: _MetricTile(
-                          label: 'Maks. Rakım',
-                          value: _session.maxAltitude > 0
-                              ? '${_session.maxAltitude.toStringAsFixed(0)} m'
-                              : '-',
-                          icon: Icons.landscape,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _MetricTile(
-                          label: 'Duraklama',
-                          value: _formatDuration(pausedSeconds),
+                          label: t('Duraklama'),
+                          value: formatDuration(pausedSeconds),
                           icon: Icons.pause_circle_outline,
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    '${t('Çıkış Eğimi')} %${formatDecimal(_session.avgGradePercent, 1)}'
+                    '${_session.maxAltitude > 0 ? '  ·  ${t('Maks. Rakım')} ${_session.maxAltitude.toStringAsFixed(0)} m' : ''}',
+                    style: TextStyle(fontSize: 13, color: AppColors.textMuted),
                   ),
 
                   const SizedBox(height: 6),
@@ -533,14 +502,14 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(26),
                         ),
-                        side: const BorderSide(color: AppColors.brand),
+                        side: BorderSide(color: AppColors.brandOnSurface),
                       ),
                       onPressed: _exportGpx,
-                      icon: const Icon(Icons.share, color: AppColors.brand),
-                      label: const Text(
-                        'Rotayı GPX Olarak Paylaş',
+                      icon: Icon(Icons.share, color: AppColors.brandOnSurface),
+                      label: Text(
+                        t('Rotayı GPX Olarak Paylaş'),
                         style: TextStyle(
-                          color: AppColors.brand,
+                          color: AppColors.brandOnSurface,
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
                         ),
@@ -560,19 +529,19 @@ class _WalkDetailScreenState extends ConsumerState<WalkDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         border: Border(
-          bottom: BorderSide(color: Colors.grey.shade200),
+          bottom: BorderSide(color: AppColors.track),
         ),
       ),
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _LegendDot(color: Color(0xFF3B82F6), label: 'İniş'),
-          _LegendDot(color: Color(0xFF10B981), label: '%0-3 Düz'),
+          _LegendDot(color: Color(0xFF3B82F6), label: t('İniş')),
+          _LegendDot(color: const Color(0xFF10B981), label: t('%0-3 Düz')),
           _LegendDot(color: Color(0xFFF59E0B), label: '%3-6'),
           _LegendDot(color: Color(0xFFF97316), label: '%6-10'),
-          _LegendDot(color: Color(0xFFEF4444), label: '%10+ Dik'),
+          _LegendDot(color: const Color(0xFFEF4444), label: t('%10+ Dik')),
         ],
       ),
     );
@@ -601,7 +570,7 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             color: AppColors.textMuted,
             fontWeight: FontWeight.w500,
@@ -616,31 +585,33 @@ class _MetricTile extends StatelessWidget {
   final String label;
   final String value;
   final IconData icon;
+  final bool large;
 
   const _MetricTile({
     required this.label,
     required this.value,
     required this.icon,
+    this.large = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+      padding: EdgeInsets.symmetric(vertical: large ? 14 : 10, horizontal: 8),
       decoration: BoxDecoration(
-        color: AppColors.bg,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         children: [
-          Icon(icon, size: 18, color: AppColors.brand),
+          Icon(icon, size: 18, color: AppColors.brandOnSurface),
           const SizedBox(height: 6),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              style: const TextStyle(
-                fontSize: 15,
+              style: TextStyle(
+                fontSize: large ? 19 : 15,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -648,7 +619,7 @@ class _MetricTile extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: AppColors.textMuted,
             ),

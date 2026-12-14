@@ -5,6 +5,7 @@ import '../../models/daily_activity.dart';
 import '../../services/daily_activity_repository.dart';
 import '../../services/health_service.dart';
 import '../../services/settings_repository.dart';
+import '../../services/stats_repository.dart';
 import '../../services/streak_service.dart';
 import '../../services/suggestion_service.dart';
 import '../../services/home_widget_service.dart';
@@ -29,7 +30,7 @@ final todayActivityProvider =
   final granted = await health.requestPermission();
 
   if (!granted) {
-    throw Exception('Sağlık (Health) izni verilmedi.');
+    throw Exception('Health permission not granted');
   }
 
   final summary = await health.getTodaySummary();
@@ -55,4 +56,14 @@ final streakProvider = FutureProvider<StreakInfo>((ref) async {
   final repo = ref.watch(dailyActivityRepoProvider);
   final days = await repo.recentDays(365);
   return ref.watch(streakServiceProvider).compute(days);
+});
+
+/// Bugün dahil son 7 gün; bugünün kaydı Sağlık'tan güncellendikten sonra okunur.
+final weekStepsProvider = FutureProvider<StatsSummary>((ref) async {
+  try {
+    await ref.watch(todayActivityProvider.future);
+  } catch (_) {
+    // Sağlık verisi gelmese de kayıtlı günler gösterilir.
+  }
+  return StatsRepository(ref.watch(isarProvider)).summary(7);
 });

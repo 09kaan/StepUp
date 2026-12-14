@@ -4,6 +4,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../models/walk_session.dart';
+import '../../../l10n/l10n.dart';
 
 class GpxExportService {
   static String escapeXml(String value) {
@@ -22,7 +23,7 @@ class GpxExportService {
 
     sb.writeln('<?xml version="1.0" encoding="UTF-8"?>');
     sb.writeln(
-        '<gpx version="1.1" creator="FitWalk - StepUp" '
+        '<gpx version="1.1" creator="Yuruyelim" '
         'xmlns="http://www.topografix.com/GPX/1/1" '
         'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
         'xsi:schemaLocation="http://www.topografix.com/GPX/1/1 '
@@ -69,7 +70,7 @@ class GpxExportService {
     await Share.shareXFiles(
       [XFile(file.path)],
       subject: '${session.displayTitle} GPX',
-      text: '${session.displayTitle} - FitWalk GPS Rotası (.gpx)',
+      text: t('{title} - GPS rotası (.gpx)', {'title': session.displayTitle}),
     );
   }
 }

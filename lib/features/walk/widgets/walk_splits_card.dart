@@ -3,6 +3,7 @@ import 'package:geolocator/geolocator.dart';
 
 import '../../../models/walk_session.dart';
 import '../../../theme/app_theme.dart';
+import '../../../l10n/l10n.dart';
 
 class WalkSplitItem {
   final int index;
@@ -154,7 +155,7 @@ class WalkSplitsCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppShadows.soft,
       ),
@@ -173,8 +174,8 @@ class WalkSplitsCard extends StatelessWidget {
                     size: 18, color: AppColors.brand),
               ),
               const SizedBox(width: 8),
-              const Text(
-                'Kilometre Bölümleri',
+              Text(
+                t('Kilometre Bölümleri'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -182,8 +183,8 @@ class WalkSplitsCard extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '${splits.length} Bölüm',
-                style: const TextStyle(
+                t('{n} Bölüm', {'n': splits.length}),
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.textMuted,
@@ -195,34 +196,34 @@ class WalkSplitsCard extends StatelessWidget {
           // Tablo Başlıkları
           Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 44,
-                child: Text('KM',
+                child: Text(t('KM'),
                     style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textMuted)),
               ),
-              const Expanded(
+              Expanded(
                 flex: 4,
-                child: Text('TEMPO',
+                child: Text(t('TEMPO'),
                     style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textMuted)),
               ),
-              const Expanded(
+              Expanded(
                 flex: 2,
-                child: Text('SÜRE',
+                child: Text(t('SÜRE'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textMuted)),
               ),
-              const Expanded(
+              Expanded(
                 flex: 2,
-                child: Text('YÜKSELTİ',
+                child: Text(t('YÜKSELTİ'),
                     textAlign: TextAlign.right,
                     style: TextStyle(
                         fontSize: 11,
@@ -260,7 +261,7 @@ class WalkSplitsCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: isFastest ? AppColors.brand : Colors.black87,
+                        color: isFastest ? AppColors.brandOnSurface : AppColors.text,
                       ),
                     ),
                   ),
@@ -276,7 +277,7 @@ class WalkSplitsCard extends StatelessWidget {
                             fontWeight: isFastest
                                 ? FontWeight.w800
                                 : FontWeight.w600,
-                            color: isFastest ? AppColors.brand : Colors.black87,
+                            color: isFastest ? AppColors.brandOnSurface : AppColors.text,
                           ),
                         ),
                         const SizedBox(height: 3),
@@ -298,10 +299,10 @@ class WalkSplitsCard extends StatelessWidget {
                     child: Text(
                       split.formattedDuration,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: Colors.black87,
+                        color: AppColors.text,
                       ),
                     ),
                   ),

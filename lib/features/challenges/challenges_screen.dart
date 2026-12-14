@@ -9,17 +9,18 @@ import '../../shared/widgets/section_header.dart';
 import '../../theme/app_theme.dart';
 import 'challenge_controller.dart';
 import 'edit_challenges_screen.dart';
+import '../../l10n/l10n.dart';
 
 String _unitLabel(ChallengeUnit u) {
   switch (u) {
     case ChallengeUnit.reps:
-      return 'tekrar';
+      return t('tekrar');
     case ChallengeUnit.steps:
-      return 'adım';
+      return t('adım');
     case ChallengeUnit.km:
       return 'km';
     case ChallengeUnit.minutes:
-      return 'dk';
+      return t('dk');
   }
 }
 
@@ -39,11 +40,11 @@ class ChallengesScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Günlük Görevler'),
+        title: Text(t('Günlük Görevler')),
         actions: [
           IconButton(
             icon: const Icon(Icons.tune),
-            tooltip: 'Görevleri düzenle',
+            tooltip: t('Görevleri düzenle'),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const EditChallengesScreen()),
             ),
@@ -52,14 +53,14 @@ class ChallengesScreen extends ConsumerWidget {
       ),
       body: asyncList.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => ErrorMessage('Görevler yüklenemedi. Uygulamayı kapatıp yeniden aç.', error: e),
+        error: (e, _) => ErrorMessage(t('Görevler yüklenemedi. Uygulamayı kapatıp yeniden aç.'), error: e),
         data: (list) {
           final done = list.where((c) => c.isCompleted).length;
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: [
-              SectionHeader('Bugün', trailing: '$done / ${list.length} tamam'),
+              SectionHeader(t('Bugün'), trailing: t('{a} / {b} tamam', {'a': done, 'b': list.length})),
               const SizedBox(height: 4),
               ...list.map((c) => Padding(
                     padding: const EdgeInsets.only(bottom: 12),
@@ -112,13 +113,13 @@ class _ChallengeTile extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(c.title,
+                Text(t(c.title),
                     style: const TextStyle(
                         fontWeight: FontWeight.w600, fontSize: 15)),
                 const SizedBox(height: 4),
                 if (manual)
-                  Text('${c.goalValue.toStringAsFixed(0)} $unit • elle onay',
-                      style: const TextStyle(
+                  Text('${c.goalValue.toStringAsFixed(0)} $unit • ${t('elle onay')}',
+                      style: TextStyle(
                           fontSize: 13, color: AppColors.textMuted))
                 else ...[
                   ClipRRect(
@@ -132,7 +133,7 @@ class _ChallengeTile extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Text(
                       '${c.progress.toStringAsFixed(1)}/${c.goalValue.toStringAsFixed(0)} $unit',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12, color: AppColors.textMuted)),
                 ],
               ],
@@ -143,7 +144,7 @@ class _ChallengeTile extends ConsumerWidget {
               c.isCompleted
                   ? Icons.check_circle
                   : Icons.radio_button_unchecked,
-              color: c.isCompleted ? AppColors.brand : Colors.black26,
+              color: c.isCompleted ? AppColors.brandOnSurface : AppColors.faint,
             ),
         ],
       ),

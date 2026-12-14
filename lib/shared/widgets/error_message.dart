@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Kullanıcıya anlaşılır bir hata cümlesi gösterir; teknik ayrıntı yalnız

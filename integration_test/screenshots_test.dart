@@ -3,7 +3,9 @@
 import 'dart:math' as math;
 
 import 'package:fitwalk/app.dart';
+import 'package:fitwalk/app_prefs.dart';
 import 'package:fitwalk/features/dashboard/dashboard_controller.dart';
+import 'package:fitwalk/l10n/l10n.dart';
 import 'package:fitwalk/main.dart';
 import 'package:fitwalk/models/app_settings.dart';
 import 'package:fitwalk/models/challenge.dart';
@@ -24,12 +26,17 @@ import 'package:path_provider/path_provider.dart';
 
 const _goal = 10000;
 
+/// `--dart-define=SHOT_LANG=en` İngilizce ekranları çeker; dosya adları dil ön
+/// ekiyle başlar (tr_01_bugun.png, en_01_bugun.png).
+const _lang = String.fromEnvironment('SHOT_LANG', defaultValue: 'tr');
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('App Store ekran görüntüleri', (tester) async {
     NotificationService.disabled = true;
     await initializeDateFormatting('tr_TR', null);
+    await initializeDateFormatting('en_US', null);
 
     final dir = await getApplicationDocumentsDirectory();
     final isar = await Isar.open(
@@ -50,6 +57,11 @@ void main() {
       overrides: [
         isarProvider.overrideWithValue(isar),
         todayActivityProvider.overrideWith((ref) async => today),
+        initialPrefsProvider.overrideWithValue(AppPrefs(
+          language: _lang == 'en' ? AppLanguage.en : AppLanguage.tr,
+          themeMode: ThemeMode.light,
+          onboardingDone: true,
+        )),
       ],
       child: const WalkApp(),
     ));
@@ -62,22 +74,28 @@ void main() {
 
     Future<void> shot(String name) async {
       await wait(2);
-      await binding.takeScreenshot(name);
+      await binding.takeScreenshot('${_lang}_$name');
     }
 
     Future<void> openTab(String label) async {
       await tester.tap(find.descendant(
-          of: find.byType(NavigationBar), matching: find.text(label)));
+          of: find.byType(NavigationBar), matching: find.text(t(label))));
       await wait(3);
     }
 
     await wait(4);
     await shot('01_bugun');
 
+    await tester.tap(find.text(t('Görevler')).first);
+    await wait(3);
+    await shot('05_gorevler');
+    await tester.pageBack();
+    await wait(2);
+
     await openTab('Geçmiş');
     await shot('03_gecmis');
 
-    await tester.tap(find.text('Sabah Yürüyüşü').first);
+    await tester.tap(find.text(t('Sabah Yürüyüşü')).first);
     await wait(8); // harita karoları yüklensin
     await shot('02_yuruyus_detay');
 
@@ -88,15 +106,20 @@ void main() {
     await tester.pageBack();
     await wait(2);
 
-    await openTab('Görevler');
-    await shot('05_gorevler');
-
     await openTab('Profil');
     await shot('06_profil');
 
     await openTab('Yürüyüş');
     await wait(6);
     await shot('07_yuruyus_baslat');
+
+    // Koyu tema
+    final container = ProviderScope.containerOf(
+        tester.element(find.byType(RootScreen)));
+    await container.read(appPrefsProvider.notifier).setThemeMode(ThemeMode.dark);
+    await openTab('Bugün');
+    await wait(3);
+    await shot('08_koyu_bugun');
   });
 }
 

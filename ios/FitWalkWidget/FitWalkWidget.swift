@@ -6,13 +6,21 @@ struct FitWalkEntry: TimelineEntry {
     let steps: Int
     let goal: Int
     let progress: Double
+    let todayLabel: String
+    let stepsLabel: String
 }
+
+/// Uygulamanın seçtiği dil yoksa telefonun dili kullanılır.
+private let systemIsTurkish = Locale.preferredLanguages.first?.hasPrefix("tr") ?? false
+private let defaultTodayLabel = systemIsTurkish ? "Bugün" : "Today"
+private let defaultStepsLabel = systemIsTurkish ? "adım" : "steps"
 
 struct Provider: TimelineProvider {
     let appGroup = "group.com.kaan.fitwalk"
 
     func placeholder(in context: Context) -> FitWalkEntry {
-        FitWalkEntry(date: Date(), steps: 0, goal: 6000, progress: 0)
+        FitWalkEntry(date: Date(), steps: 0, goal: 6000, progress: 0,
+                     todayLabel: defaultTodayLabel, stepsLabel: defaultStepsLabel)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (FitWalkEntry) -> Void) {
@@ -30,7 +38,9 @@ struct Provider: TimelineProvider {
             date: Date(),
             steps: d?.integer(forKey: "steps") ?? 0,
             goal: d?.integer(forKey: "goal") ?? 6000,
-            progress: d?.double(forKey: "progress") ?? 0
+            progress: d?.double(forKey: "progress") ?? 0,
+            todayLabel: d?.string(forKey: "label_today") ?? defaultTodayLabel,
+            stepsLabel: d?.string(forKey: "label_steps") ?? defaultStepsLabel
         )
     }
 }
@@ -40,9 +50,9 @@ struct FitWalkWidgetEntryView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Bugün").font(.caption).foregroundColor(.secondary)
+            Text(entry.todayLabel).font(.caption).foregroundColor(.secondary)
             Text("\(entry.steps)").font(.system(size: 28, weight: .bold))
-            Text("/ \(entry.goal) adım").font(.caption2).foregroundColor(.secondary)
+            Text("/ \(entry.goal) \(entry.stepsLabel)").font(.caption2).foregroundColor(.secondary)
             ProgressView(value: entry.progress)
                 .tint(Color(red: 0.055, green: 0.486, blue: 0.4))
         }
@@ -63,8 +73,8 @@ struct FitWalkWidget: Widget {
                 FitWalkWidgetEntryView(entry: entry).padding()
             }
         }
-        .configurationDisplayName("Yürüyelim")
-        .description("Bugünkü adımların ve hedefin.")
+        .configurationDisplayName(systemIsTurkish ? "Yürüyelim" : "Strideday")
+        .description(systemIsTurkish ? "Bugünkü adımların ve hedefin." : "Today's steps and your goal.")
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

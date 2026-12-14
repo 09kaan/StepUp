@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../l10n/l10n.dart';
 
 class DurationBreakdownCard extends StatelessWidget {
   final int movingSeconds;
@@ -18,9 +19,9 @@ class DurationBreakdownCard extends StatelessWidget {
     final h = seconds ~/ 3600;
     final m = (seconds % 3600) ~/ 60;
     final s = seconds % 60;
-    if (h > 0) return '${h}s ${m}dk';
-    if (m > 0) return '${m}dk ${s}sn';
-    return '${s}sn';
+    if (h > 0) return t('{h} sa {m} dk', {'h': h, 'm': m});
+    if (m > 0) return t('{m} dk {s} sn', {'m': m, 's': s});
+    return t('{s} sn', {'s': s});
   }
 
   @override
@@ -42,7 +43,7 @@ class DurationBreakdownCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
         boxShadow: AppShadows.soft,
       ),
@@ -61,8 +62,8 @@ class DurationBreakdownCard extends StatelessWidget {
                     size: 18, color: AppColors.brand),
               ),
               const SizedBox(width: 8),
-              const Text(
-                'Süre Dağılımı',
+              Text(
+                t('Süre Dağılımı'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
@@ -70,7 +71,7 @@ class DurationBreakdownCard extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '%${(movingRatio * 100).toStringAsFixed(0)} Hareket',
+                t('%{p} Hareket', {'p': (movingRatio * 100).toStringAsFixed(0)}),
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -106,17 +107,17 @@ class DurationBreakdownCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _DurationCol(
-                label: 'Hareket Süresi',
+                label: t('Hareket Süresi'),
                 value: _fmt(actualMoving),
                 dotColor: AppColors.brand,
               ),
               _DurationCol(
-                label: 'Toplam Süre',
+                label: t('Toplam Süre'),
                 value: _fmt(totalElapsedSeconds),
                 dotColor: Colors.blueGrey,
               ),
               _DurationCol(
-                label: 'Duraklama',
+                label: t('Duraklama'),
                 value: _fmt(pausedSeconds),
                 dotColor: Colors.orange.shade400,
               ),
@@ -167,7 +168,7 @@ class _DurationCol extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             color: AppColors.textMuted,
           ),
