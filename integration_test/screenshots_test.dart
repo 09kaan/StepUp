@@ -77,6 +77,13 @@ void main() {
       await binding.takeScreenshot('${_lang}_$name');
     }
 
+    // pageBack() "Back" ipucunu arar; Türkçede ipucu "Geri" olduğundan geri
+    // düğmesine türüyle dokunulur.
+    Future<void> goBack() async {
+      await tester.tap(find.byType(BackButton).last);
+      await wait(2);
+    }
+
     Future<void> openTab(String label) async {
       await tester.tap(find.descendant(
           of: find.byType(NavigationBar), matching: find.text(t(label))));
@@ -89,8 +96,7 @@ void main() {
     await tester.tap(find.text(t('Görevler')).first);
     await wait(3);
     await shot('05_gorevler');
-    await tester.pageBack();
-    await wait(2);
+    await goBack();
 
     await openTab('Geçmiş');
     await shot('03_gecmis');
@@ -103,8 +109,7 @@ void main() {
     await wait(2);
     await shot('04_yukseklik_bolumler');
 
-    await tester.pageBack();
-    await wait(2);
+    await goBack();
 
     await openTab('Profil');
     await shot('06_profil');
